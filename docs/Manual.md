@@ -214,6 +214,15 @@ copy with **Save as**, remove everything else, and export that.
   another pin.
 - **Not enough room?** A board has 16 outputs and 16 inputs. If there are not enough free ones, the program says
   so and imports nothing.
+- **Outputs and inputs in two steps:** the lines between imported items are only renumbered when both come in
+  the same import. An input that is imported on its own keeps the output number it has in its file. So import the
+  outputs first, on the numbers of the file (*Same numbers*, or free slots on an empty board), and the inputs
+  afterwards. Inputs first, then outputs into free slots, puts the outputs on other numbers than the inputs point to.
+- **Board settings** also set the **board type** of the file (and the options *learn the address* and so on). The
+  name of your board stays.
+- **Examples made for importing:** the decoder examples (relays, servos, coils, point motors) have outputs only; the
+  inputs come from `dcc-inputs-8-sequential` or `dcc-inputs-16-sequential` (DCC 1–8 / 1–16, input *k* drives output
+  *k*). `ladder-8-button-addon` has the 8 buttons of a Button Addon. See [Examples](examples.md).
 - **DCC addresses** are copied as they are. Two boards with the same addresses react to the same command: change
   them if that is not what you want.
 - After an import, try it in **Simulate** before you write it to the board.
