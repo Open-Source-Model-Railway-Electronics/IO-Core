@@ -10,7 +10,7 @@ can be run on its own, and replaces only its own part of installer-files/ (insta
     software/*/src/build.py           a firmware (arduino-cli)        -> installer-files/<name>.hex (+ bootloader/)
     software/*/build.py               the GUI (Qt)                    -> installer-files/ (its files: .gui-files.txt)
     scripts/releaseBoardsFiles.py     Gerbers, BOM, CPL of the boards -> installer-files/hardware/<board>/
-    scripts/build_installer.py        the installer (Inno Setup)      -> <repo>-v<version>-setup.exe in the root
+    scripts/build_installer.py        the installer (Inno Setup)      -> release/<repo>-v<version>-setup.exe
 
 Without Inno Setup the installer is skipped. The same file works in other repositories with this layout.
 """
