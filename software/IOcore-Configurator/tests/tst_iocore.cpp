@@ -409,9 +409,9 @@ private slots:
 
     void sensorInputModel()
     {
-        // input type 4 = sensor (occupancy detector): no address, output or route
+        // input type 4 = sensor (occupancy detector): no output or route; an optional DCC address (an action can wait for it)
         QCOMPARE(int(Sensor), 4);
-        QVERIFY(!inputTypeInfo(Sensor).usesAddress && !inputTypeInfo(Sensor).usesOutput && !inputTypeInfo(Sensor).usesRoute);
+        QVERIFY(inputTypeInfo(Sensor).usesAddress && !inputTypeInfo(Sensor).usesOutput && !inputTypeInfo(Sensor).usesRoute);
         QCOMPARE(inputTypeName(Sensor), QStringLiteral("Sensor (occupancy)"));
         InputConfig c;
         c.type = Sensor; c.pin = 0;                      // D0: e.g. the next board's block via an optocoupler

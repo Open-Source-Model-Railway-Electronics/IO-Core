@@ -999,8 +999,9 @@ void InputEditor::collect()
         m_cfg.address = AddrNone;                                     // learned addresses: a route has none
     if (fn == FnSensor)
     {
-        m_cfg.address = AddrNone;                                     // a sensor has no DCC address
-        m_cfg.route.clear();                                          // nor a route
+        m_cfg.route.clear();                                          // no route
+        if (oldType != Sensor)
+            m_cfg.address = AddrNone;                                 // a DCC address is opt-in here: only for actions that wait for it
     }
 
     refresh();

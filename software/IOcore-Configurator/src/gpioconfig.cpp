@@ -103,7 +103,7 @@ static const InputTypeInfo kInputTypes[InputTypeCount + 1] =
     { "latching",   QT_TRANSLATE_NOOP("Gpio", "Absolute"),     true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "The output follows the input level or the DCC direction.") },
     { "route",      QT_TRANSLATE_NOOP("Gpio", "Action"),       true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Sets up to 16 outputs one after another, each step with its own wait time. Starts when the button is pressed, or on any DCC command for its address (straight and curved).") },
     { "notInUse",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
-    { "sensor",     QT_TRANSLATE_NOOP("Gpio", "Sensor (occupancy)"), false, false, false, QT_TRANSLATE_NOOP("Gpio", "An occupancy detector or other sensor. It switches nothing itself; automatic block signals read it.") },
+    { "sensor",     QT_TRANSLATE_NOOP("Gpio", "Sensor (occupancy)"), true,  false, false, QT_TRANSLATE_NOOP("Gpio", "An occupancy detector or other sensor. It switches nothing itself; automatic block signals read it, and an action can wait for it (by its pin or its DCC address).") },
     // 5: reserved (was the recorder's feedback input); old files ("feedback", also "recorder") and boards load it as not in use
     { "feedback",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
     { "routeStraight", QT_TRANSLATE_NOOP("Gpio", "Action"),    true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Action that starts on a button press, or only on a DCC 'straight' command for its address.") },

@@ -550,8 +550,8 @@ An input does nothing until it gets a signal. That signal, the trigger, is a **D
 Both is useful: your computer program runs the layout through the DCC address, and a small control panel with
 buttons on the pins still works for the same turnouts.
 
-Not every function uses every trigger. A *Sensor* has a pin and no DCC address, and a *follow* input (a knob or
-a joystick) has a pin and ignores DCC.
+Not every function uses every trigger. A *Sensor* has a pin and may have a DCC address (only an action that
+[waits for it](#waiting-for-an-input) uses that), and a *follow* input (a knob or a joystick) has a pin and ignores DCC.
 
 ### A DCC address
 
@@ -686,7 +686,9 @@ switch while the motor still runs.
 ## Sensor (occupancy)
 
 The last type of input is the sensor or occupancy detector. It does not control an output itself: block signals
-and semaphore servos read it, so they know what to do. Apart from the trigger there are no settings.
+and semaphore servos read it, so they know what to do. Apart from the trigger there are no settings. A sensor may
+also have a DCC address: an action can [wait](#waiting-for-an-input) for a command to that address, but the
+command does not change what block signals see.
 
 ![](./images/detector-explained.png)
 
@@ -749,6 +751,9 @@ Only what happens **after** the action reached the wait step counts: a press fro
 can be any input with a pin or a DCC address, also the one that started the action: press the button, do
 something, wait for its release, do the next thing. A signal that goes to red, then waits for the occupancy
 sensor of the next block to be clear, is the same idea.
+
+To wait for a DCC command without an output to switch, use a **Sensor** with a DCC address (and no pin): it
+switches nothing, it only gives the action something to wait for.
 
 Good to know: an action that waits for an input that never comes waits forever, and with **Action interlocking:
 On** it blocks the other actions all that time. Try it in Simulate with the example `wait-for-input-demo`: press

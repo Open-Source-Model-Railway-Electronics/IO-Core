@@ -1535,6 +1535,16 @@ private slots:
         QCOMPARE(view->board().inputs[0].address, AddrNone);
         for (QGroupBox *g : ied->findChildren<QGroupBox *>())
             QVERIFY2(!g->isVisibleTo(ied) || g->title() == QLatin1String("Triggered by"), qPrintable(g->title()));
+        // a sensor may have a DCC address: an action can wait for that command
+        QCheckBox *useAddr = nullptr;
+        for (QCheckBox *c : ied->findChildren<QCheckBox *>())
+            if (c->text() == QStringLiteral("DCC accessory address")) useAddr = c;
+        QVERIFY(useAddr && useAddr->isEnabled());
+        useAddr->setChecked(true);
+        QCOMPARE(int(view->board().inputs[0].type), int(Sensor));
+        QVERIFY(view->board().inputs[0].address != AddrNone);
+        useAddr->setChecked(false);
+        QCOMPARE(view->board().inputs[0].address, AddrNone);
         QVERIFY(comboWith(ied, QStringLiteral("Digital"))->isVisibleTo(ied));   // 'Read as' stays
 
         const InputConfig in1 = view->board().inputs[1];

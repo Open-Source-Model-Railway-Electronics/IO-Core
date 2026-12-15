@@ -2008,10 +2008,10 @@ QStringList MainWindow::inputWarnings(int i) const
         w << board;
     if (c.isAnalog() && m_link->isOpen() && !m_simulating && m_link->caps().known && !m_link->caps().analogSound)
         w << tr("The firmware on this board cannot read analog inputs yet: update the firmware (Board > Flash firmware).");
-    if (info.usesAddress && c.address == AddrNone && c.pin == PinNA)
+    if (info.usesAddress && c.type != Sensor && c.address == AddrNone && c.pin == PinNA)
         w << tr("Neither a DCC address nor a pin is set: this input never triggers.");
-    if (c.type == Sensor && c.pin == PinNA)
-        w << tr("No pin is set: this sensor never reports its block occupied.");
+    if (c.type == Sensor && c.pin == PinNA && c.address == AddrNone)
+        w << tr("Neither a pin nor a DCC address is set: this sensor never reports anything.");
     if (info.usesRoute)
     {
         for (int s = 0; s < c.route.size(); ++s)

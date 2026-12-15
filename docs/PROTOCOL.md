@@ -199,8 +199,9 @@ Input types:
   direction 0 and 1;
 - 3 not in use;
 - 4 **sensor** — an occupancy detector or other sensor (digital pin or analog condition). It switches
-  nothing itself and has no output, route or DCC address; it only provides its state (pressed = LOW =
-  occupied) for block signals and servos used as semaphore arms (§2.1). Until 2026-11-16 type 4 was the recorder: the GUI loads
+  nothing itself and has no output or route; it only provides its state (pressed = LOW =
+  occupied) for block signals and servos used as semaphore arms (§2.1). It may have a DCC address (and no
+  pin): a DCC command for it is only recorded as an event for a wait step (§4); it does not change the state. Until 2026-11-16 type 4 was the recorder: the GUI loads
   a `"recorder"` input from an old file as 3; on a board an old recorder input now reads as a sensor (harmless,
   it switches nothing);
 - 5 — reserved (was the recorder's feedback input, removed 2026-11-16); the firmware reads it as 3.
