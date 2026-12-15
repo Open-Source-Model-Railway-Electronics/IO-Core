@@ -26,7 +26,7 @@ QVector<int> outputSources(const BoardConfig &board, int output)
             direct.append(i);
         else if (isRouteType(c.type))
             for (const RouteStep &s : c.route)
-                if (s.output == output) { route.append(i); break; }
+                if (!s.wait && s.output == output) { route.append(i); break; }
     }
     return direct + route;
 }

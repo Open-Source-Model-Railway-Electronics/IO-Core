@@ -98,7 +98,7 @@ InputConfig importedInput(const BoardConfig &file, int index, const ImportResult
     InputConfig c = file.inputs[index];
     c.outputId = quint8(mapped(plan.outputs, c.outputId));
     for (RouteStep &s : c.route)                     // route steps and the steps of custom values
-        s.output = mapped(plan.outputs, s.output);
+        s.output = s.wait ? mapped(plan.inputs, s.output) : mapped(plan.outputs, s.output);   // a wait step names an input
     return c;
 }
 

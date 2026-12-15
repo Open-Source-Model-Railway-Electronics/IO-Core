@@ -728,10 +728,31 @@ This lets you make a small program that does anything:
 5. Use ▲ ▼ to change the order and the bin to delete a step. For turnouts the order hardly matters, but for a
    level crossing the order and timing matter a lot.
 
-Up to **16 steps** per action. The same output may appear more than once, for example a servo that first goes to
+Up to **16 steps** per action (a wait step counts as a step). The same output may appear more than once, for example a servo that first goes to
 45° and then to 135°.
 
 ![](./images/route-aspect.png)
+
+## Waiting for an input
+
+A step does not have to set an output: **+ Wait for input** adds a step that waits until something happens at an
+input, and then goes on with the next step right away (no wait time after it). Choose the input in the first
+column and the event in the value column:
+
+- **Pressed / curved (0):** the pin of that input goes low (a button is pressed), or a DCC command **curved** (0)
+  arrives for the address of that input.
+- **Released / straight (1):** the pin goes high again (the button is released), or a DCC command **straight**
+  (1) arrives.
+- **Either:** the first of the two.
+
+Only what happens **after** the action reached the wait step counts: a press from before is forgotten. The input
+can be any input with a pin or a DCC address, also the one that started the action: press the button, do
+something, wait for its release, do the next thing. A signal that goes to red, then waits for the occupancy
+sensor of the next block to be clear, is the same idea.
+
+Good to know: an action that waits for an input that never comes waits forever, and with **Action interlocking:
+On** it blocks the other actions all that time. Try it in Simulate with the example `wait-for-input-demo`: press
+*Start*, then send *Go* straight and curved.
 
 ## When does an action start?
 

@@ -316,8 +316,10 @@ configuration uses D0/D1).
 ### Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)
 
 ```text
-byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 reserved (0)
-byte 1 : value   raw = 0: state 0 = curved, 1 = straight
+byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 STEP_WAIT
+         (STEP_WAIT: bits 0-3 are an input id (0-15), bits 4-5 are 0)
+byte 1 : value   STEP_WAIT: the event, 0 = pin low / DCC curved, 1 = pin high / DCC straight, 2 = either
+                 raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
 byte 3 : bits 0-5 = wait time bits 8-13 | bits 6-7 reserved (0)
@@ -326,6 +328,14 @@ wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before
 ```
 
 Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → `1D C8 FF 3F 2A`.
+
+**Wait for an input (`STEP_WAIT`, 0x80).** The step sets no output: the route stops at it until input *id* has
+the event in byte 1, and then goes on with the next step at the next 50 ms tick (the wait time bytes and the
+extra byte are not used: 0). The event is a pin edge (`trigger.toggled()`: 0 = pressed / low, 1 = released / high)
+or an accessory command (DCC or `SET_INPUT_STATE`) for the DCC address of that input (direction 0 = curved,
+1 = straight, 2 = a press counts as 0). Events from before the step started waiting are cleared when it starts.
+The route counts as running while it waits (interlocking), and a trigger meanwhile is ignored like at any other
+moment. On the wire, in EEPROM (3 or 5 B per step) and in the pool a wait step is an ordinary step.
 
 **Repeating route.** `STEP_REPEAT` (0x40) on the **last** step: after that step and its wait the route starts
 again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops.

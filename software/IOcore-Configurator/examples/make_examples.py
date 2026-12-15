@@ -268,6 +268,24 @@ save("ladder-8-button-addon.json", board("Button Addon",
 save("dcc-inputs-8-sequential.json", board("DCC inputs 8", [], dcc_inputs(8), learn=True))
 save("dcc-inputs-16-sequential.json", board("DCC inputs 16", [], dcc_inputs(16), learn=True))
 
+# ── An action that waits for an input: LED 1, wait for DCC 11 straight, LED 2, wait for DCC 11 curved, LED 3 ────────
+# A wait step sets no output: the action goes on when the input has happened. For an input with a pin that is the pin
+# going low (pressed, event 0) or high (released, 1); for a DCC command it is curved (0) or straight (1); 2 = either.
+# Try it in Simulate: press Start, then give the Go input first straight, then curved.
+def wait_step(input_, event):
+    return {"waitInput": input_, "value": event}
+
+
+save("wait-for-input-demo.json", board("Wait demo",
+     [out("singleSteady", PINS[0], name="LED 1 (start)"),
+      out("singleSteady", PINS[1], name="LED 2 (go straight)"),
+      out("singleSteady", PINS[2], name="LED 3 (go curved)"),
+      out("singleSteady", PINS[3], name="LED 4 (Go input)")],
+     [inp("route", 10, None, name="Start (DCC 10)",
+          route=[step(0, 1), wait_step(1, 1), step(0, 0), step(1, 1), wait_step(1, 0), step(1, 0), step(2, 1),
+                 step(2, 0, delay=10)]),
+      inp("latching", 11, None, 3, name="Go (DCC 11)")]))
+
 # ── Joystick: A6 drives a motor through an H-bridge (IN1 on D3, IN2 on D11), A7 a crane servo ───────────────
 # Follow inputs: the voltage sets the output in proportion, every 50 ms. Upper half of A6 -> IN1, lower half
 # -> IN2, the middle (dead zone 40) stops the motor. D3 and D11 run their PWM at 122 Hz (timer 2). The two

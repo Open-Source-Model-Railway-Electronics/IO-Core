@@ -56,16 +56,16 @@ InputEditor::InputEditor(QWidget *parent) : QWidget(parent)
     setInput(0, InputConfig());
 }
 
-void InputEditor::fillOutputCombo(QComboBox *combo)
+void InputEditor::fillOutputCombo(QComboBox *combo, bool withWait)
 {
     const int current = combo->count() ? Ui::currentData(combo) : -1;
     combo->clear();
-    addOutputItems(combo);
+    addOutputItems(combo, withWait);
     if (current >= 0)
         Ui::selectData(combo, current);
 }
 
-void InputEditor::addOutputItems(QComboBox *combo)
+void InputEditor::addOutputItems(QComboBox *combo, bool withWait)
 {
     auto *model = qobject_cast<QStandardItemModel *>(combo->model());
     for (int i = 0; i < NumOutputs; ++i)
@@ -78,6 +78,8 @@ void InputEditor::addOutputItems(QComboBox *combo)
             combo->setItemData(combo->count() - 1, tr("A block signal sets its own aspect from its detectors"), Qt::ToolTipRole);
         }
     }
+    for (int i = 0; withWait && i < NumInputs; ++i)
+        combo->addItem(Ui::swatchIcon(Ui::inputTypeColor(Route)), tr("Wait for input %1").arg(i + 1), WaitBase + i);
 }
 
 void InputEditor::buildUi()
@@ -297,8 +299,12 @@ void InputEditor::buildUi()
     routeLay->addLayout(m_stepGrid);
     m_addStep = new QPushButton(tr("+ Add step"));
     m_addStep->setToolTip(tr("Or drag an output onto this input in the canvas"));
+    m_addWait = new QPushButton(tr("+ Wait for input"));
+    m_addWait->setToolTip(tr("A step that sets no output: the action waits until a button is pressed or released, or a "
+                             "DCC command arrives for the address of that input, and then goes on"));
     auto *addRow = new QHBoxLayout;
     addRow->addWidget(m_addStep);
+    addRow->addWidget(m_addWait);
     addRow->addStretch();
     routeLay->addLayout(addRow);
     m_repeat = new QCheckBox(tr("Repeat: start again after the last step"));
@@ -343,8 +349,15 @@ void InputEditor::buildUi()
         connect(m_value[k],     QOverload<int>::of(&QSpinBox::valueChanged),         this, onEdit);
     }
     connect(m_addStep, &QPushButton::clicked, this, [this] {
-        const int out = m_cfg.route.isEmpty() ? 0 : m_cfg.route.last().output;
+        int out = 0;                                       // the output of the last step that sets one
+        for (const RouteStep &s : m_cfg.route)
+            if (!s.wait) out = s.output;
         m_cfg.route.append(defaultStep(out, outputCfg(out)));
+        refresh();
+        emit changed(m_index, m_cfg);
+    });
+    connect(m_addWait, &QPushButton::clicked, this, [this] {
+        m_cfg.route.append(waitStep(m_index, WaitReleased));   // e.g. press this button, do something, wait for its release
         refresh();
         emit changed(m_index, m_cfg);
     });
@@ -456,7 +469,7 @@ void InputEditor::setOutputs(const QStringList &names, const QVector<OutputConfi
     m_loading = true;
     fillOutputCombo(m_output);
     for (const StepRow &r : m_rows)
-        fillOutputCombo(r.output);
+        fillOutputCombo(r.output, true);
     m_loading = false;
     refresh();
 }
@@ -505,7 +518,8 @@ QString InputEditor::stepSignature() const
 {
     QStringList parts;
     for (const RouteStep &s : m_cfg.route)
-        parts << QStringLiteral("%1:%2").arg(s.output).arg(int(outputKind(s.output)));
+        parts << (s.wait ? QStringLiteral("w%1").arg(s.output)
+                         : QStringLiteral("%1:%2").arg(s.output).arg(int(outputKind(s.output))));
     return parts.join(QLatin1Char(','));
 }
 
@@ -561,7 +575,7 @@ void InputEditor::rebuildSteps()
         StepRow r;
         r.number = new QLabel(QString::number(i + 1));
         r.output = new QComboBox;
-        fillOutputCombo(r.output);
+        fillOutputCombo(r.output, true);
         r.output->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         r.output->setMinimumContentsLength(9);
         r.mode   = new QComboBox;
@@ -650,6 +664,15 @@ void InputEditor::updateSteps()
     {
         const RouteStep &s = m_cfg.route[i];
         StepRow &r = m_rows[i];
+
+        if (s.wait)
+        {
+            Ui::selectData(r.output, WaitBase + s.output);
+            showWaitEvent(r, s);
+            r.up->setEnabled(i > 0);
+            r.down->setEnabled(i + 1 < n);
+            continue;
+        }
         const StepKind kind = outputKind(s.output);
 
         Ui::selectData(r.output, s.output);
@@ -661,7 +684,7 @@ void InputEditor::updateSteps()
     }
     bool anyLink = false;
     for (const RouteStep &s : m_cfg.route)
-        anyLink |= outputKind(s.output) == StepKind::Link;
+        anyLink |= !s.wait && outputKind(s.output) == StepKind::Link;
     if (m_waitHead) m_waitHead->setVisible(m_timing && n > 0);
     if (m_addrHead) m_addrHead->setVisible(anyLink);
 
@@ -670,9 +693,27 @@ void InputEditor::updateSteps()
     m_routeCount->setText(tr("%1 / %2 steps  ·  board total %3 / %4")
                               .arg(n).arg(maxSteps).arg(total).arg(m_limits.pool));
     m_addStep->setEnabled(n < maxSteps && total < m_limits.pool);
+    m_addWait->setEnabled(n < maxSteps && total < m_limits.pool);
     const QSignalBlocker block(m_repeat);
     m_repeat->setChecked(m_cfg.routeRepeats());
     m_repeat->setEnabled(n > 0);
+}
+
+// A wait step: only the event is chosen (the input is in the first column), no value, address or wait time
+void InputEditor::showWaitEvent(StepRow &r, const RouteStep &s)
+{
+    r.mode->clear();
+    r.mode->addItem(tr("Pressed / curved (0)"),   int(WaitPressed));
+    r.mode->addItem(tr("Released / straight (1)"), int(WaitReleased));
+    r.mode->addItem(tr("Either"),                 int(WaitAny));
+    r.mode->setToolTip(tr("A pin: low = pressed, high = released. A DCC command for the address of this input: "
+                          "curved (0) / straight (1)."));
+    Ui::selectData(r.mode, s.value);
+    r.mode->setVisible(true);
+    r.value->setVisible(false);
+    r.pick->setVisible(false);
+    r.addr->setVisible(false);
+    r.wait->setVisible(false);
 }
 
 void InputEditor::showStepValue(QComboBox *mode, QSpinBox *value, QToolButton *pick, QSpinBox *addr,
@@ -684,6 +725,7 @@ void InputEditor::showStepValue(QComboBox *mode, QSpinBox *value, QToolButton *p
         addr->setValue(qMax<int>(1, s.extra));
     value->setToolTip(QString());
     value->setSpecialValueText(QString());
+    mode->setToolTip(QString());
     mode->clear();
     if (kind == StepKind::State || kind == StepKind::ServoStateOrAngle || kind == StepKind::Link)
     {
@@ -914,10 +956,19 @@ void InputEditor::collect()
         const StepRow &r = m_rows[i];
         RouteStep &s = m_cfg.route[i];
         const int out = Ui::currentData(r.output);
-        if (out != s.output)
+        if (out >= WaitBase)                                // wait for an input
+        {
+            const int input = out - WaitBase;
+            if (!s.wait || s.output != input)
+                s = waitStep(input, s.wait ? s.value : quint8(WaitReleased));
+            else
+                s.value = quint8(Ui::currentData(r.mode));
+            continue;
+        }
+        if (s.wait || out != s.output)
         {
             // another output: start with the default value for its type, keep the wait
-            const quint16 delay = s.delay;
+            const quint16 delay = s.wait ? quint16(DefaultStepDelay) : s.delay;
             s = defaultStep(out, outputCfg(out));
             s.delay = delay;
             continue;

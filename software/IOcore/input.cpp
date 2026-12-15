@@ -57,6 +57,7 @@ void Input::setDccAddress( uint16_t address, uint8_t direction )
     if( address         != eedata.myAddress ) return ;
     if( isFollowInput( eedata.pin )          ) return ;   // the voltage decides
     uint8_t press = direction == 2 ;                      // SET_INPUT_STATE only: a press of its button
+    events |= direction == 1 ? 2 : 1 ;                    // a route step can wait for this command (STEP_WAIT)
     if( direction       >                 1 ) direction = 1 ;
 
     if( eedata.type == ROUTE_STRAIGHT && direction != 1 ) return ;   // this route only reacts to 'straight'
@@ -122,6 +123,7 @@ void Input::update()
 
         if( trigger.toggled() )         // trigger.state is the new level: 1 = rising, 0 = falling edge
         {
+            events |= trigger.state ? 2 : 1 ;                                       // a route step can wait for this edge
             if( isRoute( eedata.type ) && !trigger.state ) startRoute() ;           // on press only (any route kind)
             if( eedata.type == MOMENTARY && !trigger.state ) state ^= 1 ;           // toggle on press only
             if( eedata.type == LATCHING  ) state   = trigger.state ;
@@ -196,6 +198,7 @@ uint8_t Input::movesTurnout()
     for( uint8_t i = 0 ; i < routeCount[ route ] ; i ++ )
     {
         readStep( route, i, step ) ;
+        if( step[0] & STEP_WAIT ) continue ;                        // its id is an input
         if( callbackIsTurnout && callbackIsTurnout( step[0] & STEP_ID ) ) return 1 ;
     }
     return 0 ;
@@ -223,6 +226,7 @@ void Input::startRoute()
     }
 
     settingOutputs = 1 ;
+    waiting        = 0 ;
     lastRound      = 0 ;
     index          = 0 ;
     outputTimer.PT = 1 ;                    // first step right away
@@ -240,6 +244,19 @@ void Input::triggerOutputs()
         {
             uint8_t step[STEP_BYTES] ;
             readStep( route, index, step ) ;
+
+            if( step[0] & STEP_WAIT )           // wait for an input: its pin edge or a DCC command on its address
+            {
+                Input &source = input[ step[0] & STEP_ID ] ;
+                if( !waiting ) { waiting = 1 ; source.events = 0 ; }    // what happened before this step does not count
+                uint8_t wanted = step[1] >= 2 ? 3 : 1 << step[1] ;
+                if( !( source.events & wanted ) ) { outputTimer.PT = 1 ; return ; }     // look again at the next tick
+                waiting = 0 ;
+                outputTimer.PT = 1 ;            // it happened: go on right away
+                index ++ ;
+                if( ( step[0] & STEP_REPEAT ) && !lastRound ) index = 0 ;
+                return ;
+            }
 
             uint8_t id = step[0] & STEP_ID ;
             routeExtra = step[4] ;                                                                   // board link: the address

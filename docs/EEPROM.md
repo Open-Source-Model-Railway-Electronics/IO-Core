@@ -48,7 +48,8 @@ used for an analog input. A `static_assert` keeps the record at 4 B.
 - The slot of a **toggle or absolute input** is normally empty. With *own values* it contains 2 steps with
   bit 5 (`STEP_VALUES`, 0x20) in byte 0: the value for state 0 and for state 1 (`PROTOCOL.md` §4). Byte 0 is
   stored unchanged, so the marker also stays when timing is off (3 B per step). The same holds for bit 6
-  (`STEP_REPEAT`, 0x40) on the last step of a repeating route.
+  (`STEP_REPEAT`, 0x40) on the last step of a repeating route. Bit 7 (`STEP_WAIT`, 0x80) makes the step a wait for
+  input: bits 0-3 are an input, byte 1 the event (0 low / curved, 1 high / straight, 2 either).
 
 | Timing | Step | Fits in 762 B | 16 routes × 16 steps (256) |
 |---|---|---|---|

@@ -572,6 +572,8 @@ void ConnectionView::rebuildWires()
             const QVector<RouteStep> steps = routeSteps(c);
             for (int s = 0; s < steps.size(); ++s)
             {
+                if (steps[s].wait)
+                    continue;                    // waits for an input: no output to draw a line to
                 const int dup = labelsAt[steps[s].output]++;
                 Wire w;
                 w.input = i; w.output = steps[s].output; w.step = s; w.data = steps[s];

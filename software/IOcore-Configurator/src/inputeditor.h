@@ -62,6 +62,7 @@ private:
     };
 
     void buildUi();
+    void showWaitEvent(StepRow &r, const Gpio::RouteStep &s);
     // The value editor of a route step or a custom value: curved / straight [/ angle], or a raw value
     void showStepValue(QComboBox *mode, QSpinBox *value, QToolButton *pick, QSpinBox *addr,
                        const Gpio::RouteStep &s, Gpio::StepKind kind);
@@ -73,8 +74,9 @@ private:
     void rebuildSteps();
     void updateSteps();
     QString stepSignature() const;
-    void fillOutputCombo(QComboBox *combo);
-    void addOutputItems(QComboBox *combo);   // "Out n · type"; block signals disabled (not a target)
+    void fillOutputCombo(QComboBox *combo, bool withWait = false);
+    void addOutputItems(QComboBox *combo, bool withWait = false);   // "Out n · type"; block signals disabled (not a target); withWait: "Wait for input n" after them (data WaitBase + n)
+    static constexpr int WaitBase = 100;
     quint8 outputType(int output) const { return outputCfg(output).type; }
     Gpio::OutputConfig outputCfg(int output) const { return m_outputs.value(output, Gpio::OutputConfig()); }
     Gpio::StepKind outputKind(int output) const { return Gpio::stepKind(outputCfg(output)); }
@@ -139,6 +141,6 @@ private:
     QCheckBox    *m_repeat = nullptr;     // the route starts again after its last step
     QGridLayout  *m_stepGrid = nullptr;
     QLabel       *m_addrHead = nullptr, *m_waitHead = nullptr;   // column heads shown only when a column is
-    QPushButton  *m_addStep = nullptr;
+    QPushButton  *m_addStep = nullptr, *m_addWait = nullptr;
     QVector<StepRow> m_rows;
 };

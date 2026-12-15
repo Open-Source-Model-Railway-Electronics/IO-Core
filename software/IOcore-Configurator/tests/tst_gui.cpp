@@ -1225,6 +1225,67 @@ private slots:
         QVERIFY(ied->findChild<QComboBox *>(QStringLiteral("firstStep")));
     }
 
+    void waitForInputStep()
+    {
+        // '+ Wait for input' adds a step without an output; its event is chosen in the value column
+        MainWindow w;
+        ConnectionView *view = startDemo(w);
+        auto *ied = w.findChild<InputEditor *>();
+        click(view, view->inputRect(6).center());
+        InputConfig c = view->board().inputs[6];
+        c.type = Route;
+        c.route.clear();
+        emit ied->changed(6, c);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        auto *first = ied->findChild<QComboBox *>(QStringLiteral("firstStep"));
+        QVERIFY(first);
+        first->setCurrentIndex(first->findData(9));
+        QCoreApplication::processEvents();
+
+        QPushButton *wait = nullptr;
+        for (QPushButton *b : ied->findChildren<QPushButton *>())
+            if (b->text() == QStringLiteral("+ Wait for input")) wait = b;
+        QVERIFY(wait);
+        wait->click();
+        QCoreApplication::processEvents();
+        QCOMPARE(view->board().inputs[6].route.size(), 2);
+        QVERIFY(view->board().inputs[6].route[1].wait);
+        QCOMPARE(int(view->board().inputs[6].route[1].output), 6);        // this input, released
+        QCOMPARE(int(view->board().inputs[6].route[1].value), int(WaitReleased));
+
+        // another input and another event, in the step row (no wire is drawn for it)
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        const auto combos = ied->findChildren<QComboBox *>();
+        QComboBox *outputCombo = nullptr, *eventCombo = nullptr;
+        for (QComboBox *cb : combos)
+        {
+            if (!cb->isVisible()) continue;
+            if (cb->findData(100 + 3) >= 0 && cb->currentData().toInt() == 100 + 6) outputCombo = cb;
+            if (cb->count() == 3 && cb->itemText(2) == QStringLiteral("Either")) eventCombo = cb;
+        }
+        QVERIFY(outputCombo && eventCombo);
+        outputCombo->setCurrentIndex(outputCombo->findData(100 + 3));
+        QCoreApplication::processEvents();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QCOMPARE(int(view->board().inputs[6].route[1].output), 3);
+        for (QComboBox *cb : ied->findChildren<QComboBox *>())
+            if (cb->isVisible() && cb->count() == 3 && cb->itemText(2) == QStringLiteral("Either")) eventCombo = cb;
+        eventCombo->setCurrentIndex(2);
+        QCoreApplication::processEvents();
+        QVERIFY(view->board().inputs[6].route[1].wait);
+        QCOMPARE(int(view->board().inputs[6].route[1].value), int(WaitAny));
+        QCOMPARE(int(view->board().inputs[6].route[1].output), 3);
+
+        // back to an output: an ordinary step again
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        for (QComboBox *cb : ied->findChildren<QComboBox *>())
+            if (cb->isVisible() && cb->currentData().toInt() == 100 + 3) outputCombo = cb;
+        outputCombo->setCurrentIndex(outputCombo->findData(2));
+        QCoreApplication::processEvents();
+        QVERIFY(!view->board().inputs[6].route[1].wait);
+        QCOMPARE(int(view->board().inputs[6].route[1].output), 2);
+    }
+
     void actionStepColumnHeads()
     {
         // 'Wait after' only with the board setting 'own wait time per step'; 'Address' only over board link steps

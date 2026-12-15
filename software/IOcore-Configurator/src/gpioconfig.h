@@ -177,12 +177,18 @@ struct RouteStep
     bool    values = false;                   // STEP_VALUES (0x20): a custom value of a toggle / absolute input
     bool    repeat = false;                   // STEP_REPEAT (0x40), read from the board: the route repeats (see InputConfig)
     quint8  extra  = 0;                       // board link: the target address (1-255); otherwise 0
+    bool    wait   = false;                   // STEP_WAIT (0x80): no output, wait for input 'output' (0..15): value = WaitEvent
 
     bool operator==(const RouteStep &o) const
     { return output == o.output && value == o.value && raw == o.raw && delay == o.delay && values == o.values
-          && extra == o.extra; }   // 'repeat' belongs to the route: InputConfig compares routeRepeats()
+          && extra == o.extra && wait == o.wait; }   // 'repeat' belongs to the route: InputConfig compares routeRepeats()
     bool operator!=(const RouteStep &o) const { return !(*this == o); }
 };
+
+// What a 'wait for input' step waits for: the pin goes low / high (a button is pressed / released), or a DCC command
+// for the address of that input arrives (curved / straight); an 'any' step takes the first of both
+enum WaitEvent { WaitPressed = 0, WaitReleased = 1, WaitAny = 2 };
+RouteStep  waitStep(int input, quint8 event = WaitPressed);
 
 constexpr int StepBytes = 5;                            // <id|flags> <value> <wait lo> <wait hi> <extra>
 QByteArray encodeStep(const RouteStep &s, bool repeat = false);   // StepBytes; repeat: STEP_REPEAT (last step only)

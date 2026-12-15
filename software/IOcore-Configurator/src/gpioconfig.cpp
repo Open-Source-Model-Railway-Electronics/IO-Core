@@ -287,14 +287,15 @@ bool decodeOutput(const QByteArray &p, int &index, OutputConfig &c)
 }
 
 // ── Route steps ─────────────────────────────────────────────────────────────
-// byte 0: bits 0-3 output id, bit 4 raw value, bit 5 custom value (STEP_VALUES), bits 6-7 reserved (0)
-// byte 1: value
+// byte 0: bits 0-3 output id, bit 4 raw value, bit 5 custom value (STEP_VALUES), bit 6 repeat, bit 7 wait for input
+//         (STEP_WAIT: bits 0-3 are an input then)
+// byte 1: value (a wait step: 0 pressed / curved, 1 released / straight, 2 either)
 // byte 2: delay bits 0-7    byte 3: bits 0-5 = delay bits 8-13, bits 6-7 reserved (0)
 QByteArray encodeStep(const RouteStep &s, bool repeat)
 {
     const quint16 d = qMin<quint16>(s.delay, MaxStepDelay);
     QByteArray b(StepBytes, '\0');
-    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0) | (repeat ? 0x40 : 0));
+    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0) | (repeat ? 0x40 : 0) | (s.wait ? 0x80 : 0));
     b[1] = char(s.value);
     b[2] = char(d & 0xFF);
     b[3] = char((d >> 8) & 0x3F);
@@ -310,6 +311,7 @@ RouteStep decodeStep(const char *bytes)
     s.raw    = (b[0] & 0x10) != 0;
     s.values = (b[0] & 0x20) != 0;
     s.repeat = (b[0] & 0x40) != 0;
+    s.wait   = (b[0] & 0x80) != 0;
     s.value  = b[1];
     s.delay  = quint16(b[2] | (b[3] & 0x3F) << 8);
     s.extra  = b[4];
@@ -346,6 +348,16 @@ static RouteStep stepFor(int output, StepKind kind)
     case StepKind::Link:        s.raw = false; s.value = 1;   s.extra = 1; break;   // address 1 straight
     default:                    s.raw = false; s.value = 1;   break;
     }
+    return s;
+}
+
+RouteStep waitStep(int input, quint8 event)
+{
+    RouteStep s;
+    s.output = input & 0x0F;
+    s.value  = event > WaitAny ? WaitAny : event;
+    s.delay  = 0;                      // no wait after it: the next step starts when the input has happened
+    s.wait   = true;
     return s;
 }
 
@@ -516,6 +528,13 @@ QJsonObject InputConfig::toJson() const
     {
         if (s.values) continue;
         QJsonObject step;
+        if (s.wait)                          // wait for an input: 0 pressed / curved, 1 released / straight, 2 either
+        {
+            step["waitInput"] = s.output;
+            step["value"]     = int(s.value);
+            steps.append(step);
+            continue;
+        }
         step["output"] = s.output;
         step["value"]  = int(s.value);
         step["raw"]    = s.raw;
@@ -563,6 +582,11 @@ InputConfig InputConfig::fromJson(const QJsonObject &o)
     for (int i = 0; i < MaxRouteSteps && i < steps.size(); ++i)
     {
         const QJsonObject step = steps.at(i).toObject();
+        if (step.contains("waitInput"))
+        {
+            c.route.append(waitStep(step["waitInput"].toInt(), quint8(step["value"].toInt())));
+            continue;
+        }
         RouteStep s;
         s.output = step["output"].toInt() & 0x0F;
         s.value  = quint8(step.contains("value") ? step["value"].toInt() : step["state"].toInt());  // "state": older files

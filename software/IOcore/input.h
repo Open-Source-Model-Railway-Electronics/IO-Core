@@ -59,6 +59,10 @@ private:
     uint8_t         dccSeen        : 1 ;   // lastDcc is valid (follow input: lastFollow has been sent)
     uint8_t         analogHit      : 1 ;   // analog condition in the previous sample
     uint8_t         lastRound      : 1 ;   // repeating route: triggered again, stop after this round
+public:
+    uint8_t         events         : 2 ;   // since a route step started waiting: bit 0 = pressed / curved seen, bit 1 = released / straight seen
+private:
+    uint8_t         waiting        : 1 ;   // the route is at a 'wait for input' step
     union {
         uint16_t    lastDcc ;              // millis() of the last accepted DCC command (lockout)
         uint8_t     lastFollow ;           // follow input (no DCC): the value sent last

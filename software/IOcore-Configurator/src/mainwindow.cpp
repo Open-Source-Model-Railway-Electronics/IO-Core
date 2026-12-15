@@ -2017,6 +2017,12 @@ QStringList MainWindow::inputWarnings(int i) const
         for (int s = 0; s < c.route.size(); ++s)
         {
             const int o = c.route[s].output;
+            if (c.route[s].wait)
+            {
+                if (m_edit.inputs[o].type == InputNotInUse)
+                    w << tr("Action step %1 waits for input %2, which is not in use.").arg(s + 1).arg(o + 1);
+                continue;
+            }
             if (m_edit.outputs[o].type == OutputNotInUse)
                 w << tr("Action step %1 sets %2, which is not in use.").arg(QString::number(s + 1),
                                                                           Ui::outputDisplayName(m_edit.outputs[o], o));
@@ -2797,7 +2803,7 @@ void MainWindow::removeSelected()
         const int o = m_outEd->index();
         for (int i = 0; i < NumInputs; ++i)          // take it out of every route
             for (int s = m_edit.inputs[i].route.size() - 1; s >= 0; --s)
-                if (m_edit.inputs[i].route[s].output == o)
+                if (!m_edit.inputs[i].route[s].wait && m_edit.inputs[i].route[s].output == o)
                     Gpio::disconnect(m_edit, i, s);
         QStringList freed;                           // a direct input that only drove this output goes too
         for (int i = 0; i < NumInputs; ++i)

@@ -1468,6 +1468,98 @@ private slots:
         QCOMPARE(r.errors, 0);
     }
 
+    void routeWaitStepFormat()
+    {
+        const RouteStep w = waitStep(5, WaitAny);
+        QVERIFY(w.wait);
+        const QByteArray b = encodeStep(w);
+        QCOMPARE(int(quint8(b.at(0))), 0x85);                          // STEP_WAIT | input 5
+        QCOMPARE(int(quint8(b.at(1))), 2);
+        const RouteStep back = decodeStep(b.constData());
+        QVERIFY(back.wait && back.output == 5 && back.value == WaitAny && back == w);
+        InputConfig in; in.type = Route; in.address = 9;
+        RouteStep set; set.output = 3; set.value = 1;
+        in.route = { set, waitStep(2, WaitReleased), set };
+        const InputConfig again = InputConfig::fromJson(in.toJson());
+        QVERIFY(again.route[1].wait && again.route[1].output == 2 && again.route[1].value == WaitReleased);
+        QVERIFY(!again.route[0].wait && again.route == in.route);
+        // a wait step names an input: it is no source of an output, and an import maps it with the inputs
+        BoardConfig b0;
+        b0.inputs[0] = in;
+        b0.outputs[2].type = SingleSteady;
+        QVERIFY(outputSources(b0, 2).isEmpty());
+        BoardConfig mine, file = b0;
+        file.inputs[2].type = Sensor;
+        ImportResult plan = planImport(mine, file, PartOutputs | PartInputs, false);
+        const InputConfig moved = importedInput(file, 0, plan);
+        QCOMPARE(int(moved.route[1].output), plan.inputs[2]);
+        QCOMPARE(int(moved.route[0].output), plan.outputs[3] >= 0 ? plan.outputs[3] : 3);
+    }
+
+    void exampleWaitForInput()                                        // wait-for-input-demo: a DCC command as the input
+    {
+        Rig r; makeRig(r);
+        loadExample(*r.sim, example("wait-for-input-demo.json"));
+        auto level = [&](int pin) { return int(r.sim->pin(pin).level); };
+        const BoardConfig b = example("wait-for-input-demo.json");
+        const int led1 = b.outputs[0].pinA, led2 = b.outputs[1].pinA, led3 = b.outputs[2].pinA;
+        r.link->triggerInput(0, 1);                                    // Start
+        QTRY_COMPARE_WITH_TIMEOUT(level(led1), 1, 1500);
+        QTest::qWait(800);
+        QCOMPARE(level(led2), 0);                                      // waits for Go
+        r.sim->dccAccessory(11, 1);                                    // Go: straight
+        QTRY_COMPARE_WITH_TIMEOUT(level(led2), 1, 1500);
+        QTRY_COMPARE_WITH_TIMEOUT(level(led1), 0, 1500);
+        QTest::qWait(800);
+        QCOMPARE(level(led3), 0);                                      // waits for Go curved
+        r.sim->dccAccessory(11, 0);
+        QTRY_COMPARE_WITH_TIMEOUT(level(led3), 1, 1500);
+        QTRY_COMPARE_WITH_TIMEOUT(level(led2), 0, 1500);
+        QCOMPARE(r.errors, 0);
+    }
+
+    void simulatorWaitForInput()
+    {
+        // output 0 on, wait for input 1 (a DCC command: straight), then output 1 on; input 2: a button on pin 6
+        Rig r; makeRig(r);
+        OutputConfig a, b, c;
+        a.type = SingleSteady; a.pinA = 4;
+        b.type = SingleSteady; b.pinA = 5;
+        c.type = SingleSteady; c.pinA = 7;
+        r.sim->setOutput(0, a);
+        r.sim->setOutput(1, b);
+        r.sim->setOutput(2, c);
+        InputConfig start; start.type = Route; start.address = 10;
+        RouteStep on0; on0.output = 0; on0.value = 1; on0.delay = 1;
+        RouteStep on1; on1.output = 1; on1.value = 1; on1.delay = 1;
+        RouteStep on2; on2.output = 2; on2.value = 1; on2.delay = 1;
+        start.route = { on0, waitStep(1, WaitReleased), on1, waitStep(2, WaitPressed), on2 };
+        InputConfig dcc; dcc.type = Sensor; dcc.address = 20;          // only its address matters
+        InputConfig button; button.type = Momentary; button.pin = 6; button.address = AddrNone;
+        r.sim->setInput(0, start);
+        r.sim->setInput(1, dcc);
+        r.sim->setInput(2, button);
+        QTest::qWait(300);
+        auto level = [&](int pin) { return int(r.sim->pin(pin).level); };
+
+        r.sim->dccAccessory(20, 1);                                    // before the route runs: does not count
+        QTest::qWait(150);
+        r.link->triggerInput(0, 1);
+        QTRY_COMPARE_WITH_TIMEOUT(level(4), 1, 1500);                  // step 1
+        QTest::qWait(700);
+        QCOMPARE(level(5), 0);                                         // waiting for the command
+        r.sim->dccAccessory(20, 0);                                    // curved: not what it waits for
+        QTest::qWait(500);
+        QCOMPARE(level(5), 0);
+        r.sim->dccAccessory(20, 1);                                    // straight: goes on
+        QTRY_COMPARE_WITH_TIMEOUT(level(5), 1, 1500);
+        QTest::qWait(700);
+        QCOMPARE(level(7), 0);                                         // now it waits for the button on pin 6
+        r.sim->setPinLevel(6, false);                                  // pressed
+        QTRY_COMPARE_WITH_TIMEOUT(level(7), 1, 1500);
+        QCOMPARE(r.errors, 0);
+    }
+
     void simulatorServoBounce()
     {
         // bounce at position 1: arriving at 120 (from 30) it goes back 6 degrees, then settles; none at 30

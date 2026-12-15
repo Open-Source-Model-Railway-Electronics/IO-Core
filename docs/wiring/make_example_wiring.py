@@ -899,6 +899,9 @@ def titles():
                                        'has its own motor supply. ' + NOTE_DCC)
     T['routes-demo'] = ('IO-Core Basic: servo turnouts with frog relays, a signal, a lamp and a crane',
                         NOTE_SERVO + ' ' + NOTE_UNI + ' ' + NOTE_ELECTRO + ' ' + NOTE_LED + ' ' + NOTE_DCC)
+    T['wait-for-input-demo'] = ('IO-Core Basic: an action that waits for an input (4 LEDs)',
+                                'Four LEDs straight from P1-P4 to GND (a 330 \u03a9 resistor is on the board). Try it in the program with '
+                                'Simulate: Start (DCC 10), then Go (DCC 11) straight and curved.')
     T['ladder-8-button-addon'] = ('IO-Core Basic: 8 buttons on one Button Addon (P17)',
                                   'The Button Addon is a resistor ladder: 8 buttons on one analog input. Its header goes '
                                   'to P17 (OUT on TTL, 5V on 5V, GND on GND). A button goes between its number and COM. '
