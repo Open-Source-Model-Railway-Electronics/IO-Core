@@ -20,8 +20,8 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 - **Turnouts:** servos with adjustable speed, coil turnouts, point motors, and frog relays.
 - **Lights:** on/off, blinking, level crossing lights, fireplace, TL tube, welder, photographer's flash,
   rotating beacons, police lights, and slow fading for day and night cycles.
-- **Signals:** up to four lamps, any aspect, set by DCC or an action. Automatic **block signals** that set themselves. Signals can be combined if more lamps are needed.
-  from track occupancy.
+- **Signals:** up to four lamps per signal and any aspect, set by DCC or by an action. Use two outputs for a signal
+  with more lamps. **Block signals** set themselves from track occupancy.
 - **Actions:** one button or one DCC command does up to 16 things one after another. A station entry, a level
   crossing, a crane. An action can also repeat by itself: a day that runs on its own.
 - **Sound:** plays MP3 files (bell, announcement, whistle) with a DFPlayer Mini. 15 free sounds included.
@@ -31,7 +31,7 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 - **Coils and strips:** the Power-Core switches coil turnouts, bistable relays, 12–16 V lamps and dims LED strips.
 - **Boards can work together:** one board with the buttons, more boards with the turnouts, linked with two wires.
 - **With or without DCC:** works with a DCC command station, or with only buttons and sensors.
-- **NX control panel** possibilties with an online route editor
+- **NX control panel:** build a push-button route panel (NX) and draw its routes in an online editor.
 
 ## Get started
 
@@ -45,6 +45,9 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 6. Wire it up: [Examples](docs/examples.md) says which wiring diagrams an example needs.
 
 No board yet? Everything works offline and in the simulator.
+
+New to this? Do the [tutorial](docs/Tutorial.md). It starts with one turnout and explains every step, including
+which wire goes where.
 
 ## Documentation
 

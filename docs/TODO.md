@@ -175,5 +175,5 @@ module on the header, an LED on a TTL pin (Basic), a coil turnout on OUT and VCC
 board, the motor driver board, the button ladder board.
 
 **Not used any more** (can be deleted, or used again after a retake): `dark-mode.png`, `outputs_explained_2.png`,
-`pin-map.png` (the pin map is gone from the program), `route-input.png`, `signal-export-mode.png`,
+`route-input.png`, `signal-export-mode.png`,
 `signal-output.png`, `switch_time.png`.

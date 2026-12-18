@@ -1,8 +1,10 @@
 # IOcore: everything it can do
 
-One page with all the possibilities, sorted by subject. For each one: what it is, where to read more, and which
-tutorial lesson or example shows it. Not sure where to start? Do the [tutorial](Tutorial.md): it goes from a
-single coil turnout to signals and joysticks.
+This page lists everything IOcore can do, sorted by subject. For each item it tells you what it is, where to read
+more, and which tutorial lesson or example shows it.
+
+Not sure where to start? Do the [tutorial](Tutorial.md). It takes you from a single coil turnout to signals and
+joysticks.
 
 | I want to … | Read | Try |
 |---|---|---|
@@ -59,7 +61,7 @@ Every input has a **trigger**: a DCC address, a pin, or both.
 | **DCC address** | turnout command: *straight* = 1, *curved* = 0. 500 ms lockout after a command. **DCC extended** (0–255) also works on direct control inputs: servo angle, signal aspect, PWM value, sound track. |
 | **Digital pin** | push button or switch to GND. Toggle acts on the press. |
 | **Analog pin** (A0–A3, A6, A7) | *below*, *above* or *at a value* (a light sensor, **a resistor ladder with 8 buttons on one pin**), or *follow* (knob, joystick). |
-| **Sensor** | an occupancy detector for block signals and semaphores |
+| **Sensor** | an occupancy detector for block signals and semaphores. It may also have a DCC address, so that an action can wait for a command |
 
 What an input does with its trigger (its **function**):
 
@@ -91,16 +93,22 @@ Read more: [Manual, 4-aspect signal](Manual.md#4-aspect-signal). Try it:
 
 An **Action** is a list of up to 16 steps. Each step sets one output to a value and then waits.
 
-- **Starts on:** a button press, or a DCC command (*any*, *straight only*, *curved only*). Two actions can share one
-  address: straight starts one, curved the other.
-- **Values per step:** curved / straight, an angle, a signal aspect, a PWM level, a sound track, a board link
-  address with a value.
-- **Wait time:** the board's fixed time, or with *Own wait time per action step* a time per step.
-- **Always finishes.** Starting it again while it runs does nothing.
-- **Repeat:** the action starts again after its last step. Triggering it again stops it after the current round.
-- **Interlocking:** *off* (all together), *on* (one action at a time), *automatic* (turnout actions one at a time).
+- **It starts on** a button press or a DCC command (*any*, *straight only* or *curved only*). Two actions can share
+  one address: straight starts one and curved starts the other.
+- **Each step has a value:** curved or straight, an angle, a signal aspect, a PWM level, a sound track, or a board
+  link address with a value.
+- **The wait time** is the board's fixed time. With *Own wait time per action step*, every step has its own time.
+- **A step can wait for an input.** The action pauses until a button is pressed or released, or until a DCC command
+  arrives, and then goes on. It waits for as long as it takes.
+- **It always finishes.** If you start it again while it runs, nothing happens.
+- **It can repeat.** The action starts again after its last step. If you trigger it again, it stops after the
+  current round.
+- **Interlocking** decides what happens when actions overlap: *off* (all together), *on* (one action at a time) or
+  *automatic* (turnout actions one at a time).
 
-Typical uses: a track route (turnouts + signal), a crane animation, house lights, a day that runs by itself.
+Typical uses are a track route (turnouts and a signal), a crane animation, house lights, and a day that runs by
+itself.
+
 Read more: [Manual, Actions](Manual.md#5-actions). Try it: [Lesson 6](Tutorial.md#lesson-6-actions-one-command-many-things).
 
 ## 6. More than one board
@@ -149,9 +157,12 @@ Read more: [Manual, Board settings](Manual.md#board-settings) and [Learn the DCC
 
 ## 9. Limits
 
-16 outputs, 16 inputs, 16 steps per action, and a shared pool of action steps (about 250 with a fixed wait time, about 150 with own wait times).
-The full list is in the [Manual, Limits](Manual.md#7-limits). A level crossing detector is a parked idea: see the
-[to-do list](TODO.md). Until then, build a crossing with an Action and the [crossing examples](examples.md).
+A board has 16 outputs and 16 inputs. An action has up to 16 steps. All actions share one pool of steps: about 250
+with a fixed wait time, and about 150 with own wait times. The full list is in the
+[Manual, Limits](Manual.md#7-limits).
+
+There is no ready-made level crossing detector. Build a crossing with an Action instead, as in the
+[crossing examples](examples.md).
 
 ## Where next
 

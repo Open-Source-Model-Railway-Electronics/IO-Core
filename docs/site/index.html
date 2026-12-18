@@ -54,6 +54,15 @@
   a.card h3 { font-size: 1.1rem; margin: 0 0 4px; color: var(--accent); }
   a.card p { margin: 0; color: var(--muted); font-size: .95rem; }
 
+  /* get started */
+  ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: step; position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 18px 14px 62px; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 16px; top: 12px; width: 32px; height: 32px;
+    border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 700; text-align: center; line-height: 32px; }
+  ol.steps li b { display: block; margin-bottom: 2px; }
+  ol.steps li span { color: var(--muted); }
+
   footer { margin-top: 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 20px; padding-bottom: 36px; }
 
@@ -70,6 +79,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="./">IOcore</a>
+    <a class="link" href="#get-started">Get started</a>
     <a class="link" href="docs/Tutorial.html">Tutorial</a>
     <a class="link" href="docs/Manual.html">Manual</a>
     <a class="link" href="nx-editor/">NX-Editor</a>
@@ -84,7 +94,8 @@
       <p class="lead">IOcore is an open source DCC accessory decoder for model railways. You choose what each
         input and output does in a desktop program; hardware, firmware and software are all open.</p>
       <div class="buttons">
-        <a class="btn primary" href="docs/Tutorial.html">Start the tutorial</a>
+        <a class="btn primary" href="#get-started">Get started</a>
+        <a class="btn secondary" href="docs/Tutorial.html">Start the tutorial</a>
         <a class="btn secondary" href="https://github.com/Open-Source-Model-Railway-Electronics/IO-Core/releases">Download</a>
       </div>
     </div>
@@ -96,6 +107,29 @@
     <div class="fact"><b>Servos, coils, relays, lamps</b><span>Servo turnouts, coil turnouts, 3-wire point motors, bulbs, LED strips and sound.</span></div>
     <div class="fact"><b>Actions</b><span>One button or DCC address starts a whole sequence: routes, signals, crane movements.</span></div>
   </section>
+
+  <h2 class="group" id="get-started">Get started</h2>
+  <p class="group-note">Five steps from nothing to a working board. You do not need a board for the first three.</p>
+  <ol class="steps">
+    <li><b>Install the program</b>
+      <span>Download <b style="display:inline">IOcore-v…-setup.exe</b> from the
+      <a href="https://github.com/Open-Source-Model-Railway-Electronics/IO-Core/releases">newest release</a> (Windows 10 or 11)
+      and run it. Windows may say <i>Windows protected your PC</i>, because the installer is not signed: click
+      <i>More info</i>, then <i>Run anyway</i>. Details are in the <a href="docs/Manual.html#1-install-and-connect">manual</a>.</span></li>
+    <li><b>Try an example, without a board</b>
+      <span>Start IOcore and choose <i>File → Open example…</i>. Open any file, click <i>Simulate</i> and press the
+      buttons on the inputs. The outputs next to them switch, just as on a real board.</span></li>
+    <li><b>Do the first lesson</b>
+      <span>The <a href="docs/Tutorial.html#lesson-1-four-coil-turnouts-on-dcc-addresses">tutorial</a> builds your own
+      setup in small steps. It also works in Simulate. Start with
+      <a href="docs/Tutorial.html#before-you-start">Before you start</a>.</span></li>
+    <li><b>Put your own setup on a board</b>
+      <span>Plug a board in with a USB cable. Choose <i>Board → Flash firmware…</i> once, then <i>Connect</i> and
+      <i>Write all</i>. Which board you need is in the <a href="docs/Board.html">board guide</a>.</span></li>
+    <li><b>Wire it up</b>
+      <span>Every tutorial lesson and every <a href="docs/examples.html">example</a> has a wiring diagram of the real
+      board, so you can see which wire goes where.</span></li>
+  </ol>
 
   <h2 class="group">Learn it</h2>
   <p class="group-note">New to IOcore? Start here.</p>
@@ -115,7 +149,7 @@
       </div>
     </a>
     <a class="card" href="docs/Features.html">
-      <img src="img/card-features.png" alt="The pin map of the IOcore program" loading="lazy">
+      <img src="img/card-features.png" alt="An action in the IOcore program: set an output, wait for an input, set the next one" loading="lazy">
       <div class="text">
         <h3>Features &rarr;</h3>
         <p>Everything IOcore can do, sorted by subject, on one page.</p>

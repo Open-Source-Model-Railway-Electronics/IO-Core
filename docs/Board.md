@@ -54,8 +54,8 @@ Nano, and a few small boards you plug onto them:
 | Point motors with 3 wires (MTB MP1) | – | ✓ up to 8, direct |
 | Automatic block signals | ✓ with the Block Addon | – |
 
-**Rule of thumb:** servos, LEDs, sensors and sound → **IO-Core Basic**. Coils, lamps and strips → **Power-Core**.
-Most layouts use one of each, linked with two wires.
+**Rule of thumb:** use the **IO-Core Basic** for servos, LEDs, sensors and sound. Use the **Power-Core** for coils,
+lamps and strips. Most layouts use one of each, linked with two wires.
 
 In the IOcore Configurator choose the board type that matches your board: **IO-Core Basic** or **Power-Core**.
 The program then only offers what the board can do (no servos or sound on a Power-Core, for example).
@@ -89,23 +89,25 @@ The program then only offers what the board can do (no servos or sound on a Powe
 A servo cable fits straight on a column: **orange = TTL, red = 5V, brown = GND**. Check the colours of your servo
 before you plug it in.
 
-- **Servos:** up to 16. The 5 V on the header can feed many servos, but a servo that blocks draws a lot. Keep the
-  servo arms free.
+- **Servos:** you can connect up to 16. The 5 V on the header can feed many servos, but a servo that blocks draws a
+  lot. Keep the servo arms free.
 - **LEDs** go straight from **TTL to GND** (long leg, +, on TTL). The 330 Ω resistor on the board gives an LED
   about 9 mA: no extra resistor needed.
 - **Mind the total:** the microcontroller gives about **150–200 mA in total**. That is about 8 LEDs on at the
   same time. Want more? Use low-current LEDs, or a Power-Core.
 - **Signals** on TTL: use signals with a **common −** (common cathode): the common wire on GND, each lamp on its
   own TTL pin. Signals with a common + go through the Block Addon.
-- **Buttons and switches:** between **TTL and GND**. Every pin has a pull-up, so you need nothing else.
-- **Track sensors** (occupancy detectors, light barriers, reed switches): the output of the sensor on TTL, its
-  power on 5V and GND. The sensor must pull the pin to GND when a train is there.
-- **Relay modules** (the common blue 5 V boards): IN1, IN2, … on TTL, VCC on 5V, GND on GND.
+- **Buttons and switches:** connect them between **TTL and GND**. Every pin has a pull-up, so you need nothing
+  else.
+- **Track sensors** (occupancy detectors, light barriers, reed switches): connect the output of the sensor to TTL
+  and its power to 5V and GND. The sensor must pull the pin to GND when a train is there.
+- **Relay modules** (the common blue 5 V boards): connect IN1, IN2, … to TTL, VCC to 5V and GND to GND.
   - Most of these modules switch on when IN is **LOW**. For **frog relays** tick **Relays switch on LOW** in the
     program.
   - For a **plain relay decoder** (a relay per output) use modules that switch on **HIGH**. Many modules have a
     jumper **H / L**: put it on **H**.
-- **P17 / P18:** inputs only: buttons, a [Button Addon](#button-addon) or a joystick. They have their own pull-up.
+- **P17 / P18:** these are inputs only. Use them for buttons, a [Button Addon](#button-addon) or a joystick. They
+  have their own pull-up.
 
 | Servos | Relay modules |
 |---|---|
@@ -123,7 +125,7 @@ Each 2 × 5 header carries five ports for a satellite board on a flat cable:
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Signal** | GND | port 1 | port 2 | GND | port 3 | port 4 | port 5 | 5V | GND | VCC |
 
-Port 1–5 are P1–P5, P6–P10 or P11–P15. **VCC** is the supply voltage after the bridge rectifier, for relays or
+Ports 1–5 are P1–P5, P6–P10 or P11–P15, depending on the header. **VCC** is the supply voltage after the bridge rectifier, for relays or
 lamps on the satellite board. The ports on an IDC header are the same pins as on the pin header: a port that is
 used by a satellite board is not free on the pin header.
 
@@ -133,8 +135,8 @@ There is room for an extra memory chip (EEPROM) for the **NX controller**. It co
 next to the text *EXTRA MEMORY*.
 
 - **Leave them open** on a normal IOcore board.
-- Only on a board that runs the NX controller software: close both with a blob of solder. Then P15 and P16 belong
-  to the memory chip: do not connect anything to them.
+- **Close both** with a blob of solder only on a board that runs the NX controller software. Then P15 and P16
+  belong to the memory chip, so do not connect anything to them.
 
 ## Power-Core
 
@@ -161,26 +163,27 @@ middle.
 2. The **−** of the part goes to **OUT**.
 3. When the output is on, the part gets the full voltage of POW.
 
-- **Current:** up to about 1 A per output.
-- **Coils** (turnout motors, uncouplers, bistable relays): coil COM on VCC (+), coil A and coil B on the two OUTs
-  of a block. Use a *pulse* output in the program, so the coil cannot burn out.
+- **Current:** each output carries up to about 1 A.
+- **Coils** (turnout motors, uncouplers, bistable relays): connect coil COM to VCC (+), and coil A and coil B to the
+  two OUTs of a block. Use a *pulse* output in the program, so the coil cannot burn out.
 - **No extra diodes needed:** every OUT has a flyback diode to VCC (+).
-- **LED strips:** + on VCC (+), − on OUT. Only **P1, P3, P4, P7, P8 and P9** can dim (PWM); the other ports switch a
-  strip on and off.
+- **LED strips:** connect + to VCC (+) and − to OUT. Only **P1, P3, P4, P7, P8 and P9** can dim (PWM). The other
+  ports switch a strip on and off.
 - **LEDs** on OUT need a resistor (about 1 kΩ at 12 V, 1.5 kΩ at 18 V). Many signals and lamps for model railways
   already have one inside.
 - **Signals:** use signals with a **common +** (common anode): the common wire to VCC (+), each lamp wire to its
   own OUT.
-- **Point motors with 3 wires** (MTB MP1): the common wire (COM +) on VCC (+), the other two wires (poz1, poz2) on
-  two OUTs of a terminal, like a coil turnout. The motor takes about 150 mA while it moves and stops itself at the end
-  of its travel (see the MP1 manual for the exact data).
+- **Point motors with 3 wires** (MTB MP1): connect them like a coil turnout. The common wire (COM +) goes to
+  VCC (+), and the other two wires (poz1, poz2) go to two OUTs of a terminal. The motor takes about 150 mA while it
+  moves and stops itself at the end of its travel (see the MP1 manual for the exact data).
 - At power-up all outputs stay **off** until the board has started.
 - **P17** is not a free port on the Power-Core: it is the current measurement of all outputs together (A6, a
-  0.1 Ω shunt). With the board type set to **Power-Core** the firmware guards it: above **3.5 A** all outputs go off
-  at once, above **3 A** after 75 ms; after 5 s they come back. Three trips in a row: they stay off until you reset
-  the board. The LED on D13 flickers while the outputs are off, and the program shows a message. A short circuit on
-  a strong supply is faster than any firmware: fuse the supply too.
-- The four 1206 shunt resistors carry about 0.23 W each at 3 A: 3 A is the most for continuous use.
+  0.1 Ω shunt). With the board type set to **Power-Core** the firmware guards it:
+  - Above **3.5 A** all outputs go off at once. Above **3 A** they go off after 75 ms.
+  - After 5 s they come back. After three trips in a row they stay off until you reset the board.
+  - The LED on D13 flickers while the outputs are off, and the program shows a message.
+  - A short circuit on a strong supply is faster than any firmware, so fuse the supply too.
+- The four 1206 shunt resistors carry about 0.23 W each at 3 A, so 3 A is the most for continuous use.
 
 | Coil turnouts | Bistable relays |
 |---|---|
@@ -205,17 +208,17 @@ middle.
 
 ### DCC
 
-- Connect **DCC** to the track or to the track output of your command station. Either way round.
+- Connect **DCC** to the track or to the track output of your command station. It works either way round.
 - Up to about **19 V** on the track is fine.
 - The DCC input is optically isolated: the board does not share a GND with the track.
 - No DCC? Leave the terminal empty. Buttons and sensors work without it.
 
 ### Sound
 
-IO-Core Basic and Core Power Shield.
+Sound is available on the IO-Core Basic and the Core Power Shield.
 
-- The **DFPlayer Mini** MP3 player is on the board. Put a micro SD card in it with a folder `MP3` and the files
-  `0001.mp3`, `0002.mp3`, …
+- The **DFPlayer Mini** MP3 player is on the board. Put a micro SD card in it, with a folder `MP3` that holds the
+  files `0001.mp3`, `0002.mp3`, …
 - Connect a small **4–8 Ω speaker** to **SPEAKER**.
 - In the program you add an output of type **Sound effect**. See the [manual](Manual.md#sound-effect).
 - The DFPlayer listens to the same serial line as USB and the board link: sound plays only when **no PC is
@@ -223,11 +226,12 @@ IO-Core Basic and Core Power Shield.
 
 ### Board link: more boards together
 
-One board with the buttons, other boards with the turnouts: link them with two wires.
+You can put the buttons on one board and the turnouts on other boards. Link the boards with two wires.
 
-- **LINK OUT** (L OUT) of the first board → **LINK IN** (L IN) of the second board. LINK OUT of the second → LINK
-  IN of the third, and so on. IO-Core Basic and Power-Core can be mixed.
-- Two wires, **either way round**. There is an optocoupler on LINK IN, so the boards do not need a common GND.
+- Connect **LINK OUT** (L OUT) of the first board to **LINK IN** (L IN) of the second board. Connect LINK OUT of
+  the second to LINK IN of the third, and so on. IO-Core Basic and Power-Core can be mixed.
+- The two wires can go **either way round**. There is an optocoupler on LINK IN, so the boards do not need a common
+  GND.
 - Keep the wires short: the boards should be close to each other.
 - While a Bluetooth module sits in its socket, LINK IN does not work. That is on purpose: Bluetooth is for
   setting up the board, not for running the layout.
@@ -251,7 +255,8 @@ One board with the buttons, other boards with the turnouts: link them with two w
 |---|---|
 | ![Core Power Shield, top](images/core-power-shield-top.png) | ![Core Power Shield, bottom](images/core-power-shield-back.png) |
 
-A carrier board for an **Arduino Nano**: plug the Nano in and it is an IOcore decoder with the same firmware.
+This is a carrier board for an **Arduino Nano**. Plug the Nano in and you have an IOcore decoder with the same
+firmware.
 
 | Part | What it does |
 |---|---|
@@ -267,35 +272,37 @@ Choose the board type **Nano** in the program. The shield has no amplified outpu
 
 ![Button Addon, 3D view](images/button-addon-3d.png)
 
-Eight push buttons on **one** analog input. Each button connects a different point of a resistor ladder (1 kΩ
-steps, 10 kΩ pull-up on the board), so the board knows from the voltage which button is pressed.
+The Button Addon puts eight push buttons on **one** analog input. Each button connects a different point of a
+resistor ladder (1 kΩ steps, 10 kΩ pull-up on the board), so the board knows from the voltage which button is
+pressed.
 
-- **Header** (3 pins): **OUT** to P17 or P18, **+5V** to 5V, **GND** to GND. On the Power-Core: the P18 header.
-- **Buttons:** between button 1–8 and **COM**. Screw terminals or a pin header, and a row of pads for buttons on a
-  front panel.
-- In the program: an analog input on P17 or P18, and a **learn** step per button (*Use this value*). See the
-  [manual, analog inputs](Manual.md#analog-inputs).
-- One button at a time: two buttons together give a value in between.
+- **Header** (3 pins): connect **OUT** to P17 or P18, **+5V** to 5V and **GND** to GND. On the Power-Core, use the
+  P18 header.
+- **Buttons:** connect them between button 1–8 and **COM**. You can use screw terminals or a pin header. A row of
+  pads is there for buttons on a front panel.
+- In the program, set up an analog input on P17 or P18 and do a **learn** step per button (*Use this value*). See
+  the [manual, analog inputs](Manual.md#analog-inputs).
+- Press one button at a time: two buttons together give a value in between.
 
 ## IO-Core Block Addon
 
 ![IO-Core Block Addon, 3D view](images/block-addon-3d.png)
 
-Everything for one block on a small board, on an IDC header of the IO-Core Basic (flat cable, see
-[The IDC headers](#the-idc-headers)): the five ports of that header and its VCC drive it.
+This small board holds everything for one block. It connects to an IDC header of the IO-Core Basic with a flat
+cable (see [The IDC headers](#the-idc-headers)). The five ports of that header and its VCC drive it.
 
 - **Occupancy detector:** an EL814 optocoupler with a bridge rectifier in the track feed. It reports a train in the
   block to the IO-Core Basic as a **Sensor** input.
-- **Signal driver:** a ULN2003 for a signal with a **common +**: lamps A–D, V+ and V− on the screw terminals.
-- **Servo connector** (Se, 5V on the terminals) for a semaphore arm.
+- **Signal driver:** a ULN2003 drives a signal with a **common +**. Lamps A–D, V+ and V− are on the screw
+  terminals.
+- **Servo connector** (Se, 5V on the terminals): connect a semaphore arm here.
 - **Stop section:** two relays switch the track sections *Slow*, *Fast*, *Break* and *Stop*. Lamp D (red) also
   switches the relay that cuts the track in front of the signal; that is why red is always lamp D in the program.
-- In the program: a **block signal** output with own block / next block, and the detector as a Sensor input. See
-  the [manual, block signals](Manual.md#block-signals) and the examples `block-signals-*`.
-
-- **Wiring:** the ten pins of the IDC header are GND, A, B, GND, C, D, SENSOR, +5V, GND and VCC (pin 1 to pin 10),
-  so the five ports of a header are lamp A, B, C, D and the detector (P1–P5, P6–P10 or P11–P15). One board holds
-  3 Block Addons. The complete wiring, with the signal and the track, is in the diagrams
+- In the program, use a **block signal** output with own block / next block, and the detector as a Sensor input.
+  See the [manual, block signals](Manual.md#block-signals) and the examples `block-signals-*`.
+- **Wiring:** the ten pins of the IDC header are GND, A, B, GND, C, D, SENSOR, +5V, GND and VCC (pin 1 to pin 10).
+  So the five ports of a header are lamp A, B, C, D and the detector (P1–P5, P6–P10 or P11–P15). One IO-Core Basic
+  holds 3 Block Addons. The complete wiring, with the signal and the track, is in the diagrams
   [3 linked blocks](wiring/examples/block-signals-3-colour.png),
   [main and distant signals](wiring/examples/block-signals-main-distant.png) and
   [semaphore arms](wiring/examples/block-signals-semaphore.png).
@@ -308,12 +315,15 @@ Everything for one block on a small board, on an IDC header of the IO-Core Basic
 
 ![The NX connector board on an IO-Core Basic](images/nx-controller-on-io-core-3d.png)
 
-The connector board of the **NX controller**: an 8 × 8 matrix of buttons and LEDs for an entrance-exit (NX)
-control panel. It plugs straight onto the pin header of an IO-Core Basic with one 18-pin header: **ROW1–ROW8**
-on P8–P1, **COL1–COL2** on P18 / P17 and **COL3–COL8** on P14–P9. P15 / P16 stay free: they are the route memory
-(24LC256, close the EXTRA MEMORY jumpers). Button *n* is the connector labelled BTN*n*. The NX controller
-software and its route editor are in `software/NX-Controller` and `software/NX-Editor`; the editor also runs
-online: <https://open-source-model-railway-electronics.github.io/IO-Core/nx-editor/>.
+This is the connector board of the **NX controller**: an 8 × 8 matrix of buttons and LEDs for an entrance-exit (NX)
+control panel. It plugs straight onto the pin header of an IO-Core Basic with one 18-pin header:
+
+- **ROW1–ROW8** are on P8–P1, **COL1–COL2** on P18 / P17 and **COL3–COL8** on P14–P9.
+- P15 / P16 stay free. They are the route memory (24LC256, close the EXTRA MEMORY jumpers).
+- Button *n* is the connector labelled BTN*n*.
+
+The NX controller software and its route editor are in `software/NX-Controller` and `software/NX-Editor`. The
+editor also runs online: <https://open-source-model-railway-electronics.github.io/IO-Core/nx-editor/>.
 
 ## Add-on boards
 

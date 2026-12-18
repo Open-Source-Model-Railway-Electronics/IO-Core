@@ -4,8 +4,8 @@
 
 Each shot opens an example board file offline (Configure mode) or opens a menu or dialog, and saves the
 picture with --screenshot / --part / --crop (see main.cpp). The program uses its own fresh settings for this,
-your own settings stay as they are. Qt's bin folder must be on PATH. Annotated pictures (gui-elements, the
-open drop-down lists) are made by hand and are not in this list.
+your own settings stay as they are. Qt's bin folder must be on PATH. The open drop-down lists are made by hand
+and are not in this list.
 """
 import subprocess, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +32,9 @@ SHOTS = {
   "servo-output":        ("servo-decoder-8-unifrog", ["--select", "0", "--crop", "0,0,1680,872"]),
   "route-input":         ("routes-demo", ["--tab", "inputs", "--select", "2", "--crop", "0,0,1680,872"]),
   "signal-output":       ("routes-demo", ["--select", "4", "--crop", "0,0,1680,872"]),
+  "flashTime":           ("coil-decoder-8", ["--part", "outputs", "--select", "0", "--crop", "0,0,500,500"]),
+  "inputs_explained":    ("routes-demo", ["--part", "inputs", "--tab", "inputs", "--select", "0", "--crop", "0,0,500,300"]),
+  "gui-elements":        ("routes-demo", ["--crop", "0,0,1100,110"]),
   "File":                (None, ["--part", "menu:File"]),
   "Board":               (None, ["--part", "menu:Board"]),
   "view":                (None, ["--part", "menu:View"]),
