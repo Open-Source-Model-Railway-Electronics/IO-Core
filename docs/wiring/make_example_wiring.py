@@ -567,8 +567,9 @@ def collect_inputs(bd, ins):
 
 def basic_units(bd):
     cfg = bd.cfg
-    outs = [o for o in cfg['outputs'] if o['type'] != 'notInUse']
-    ins = [i for i in cfg['inputs'] if i['type'] != 'notInUse']
+    only = bd.opts.get('only_outputs')                   # a simpler picture: just these outputs (indexes)
+    outs = [o for o in cfg['outputs'] if o['type'] != 'notInUse' and (only is None or o['index'] in only)]
+    ins = [] if only is not None else [i for i in cfg['inputs'] if i['type'] != 'notInUse']
     motor = {}
     for o in outs:
         t, nm = o['type'], o.get('name', '')
@@ -577,6 +578,8 @@ def basic_units(bd):
             p = pnum(o['pinA'])
             bd.used.add(p)
             frog, rl = frog_of(o)
+            if bd.opts.get('no_frog'):
+                frog, rl = 'none', []
             if o.get('invertFrog') and rl:
                 bd.low = True
             wires = [('P%d TTL' % p, 'SIG', SERVO_C['SIG']), ('P%d 5V' % p, '+5V', SERVO_C['+5V']),
@@ -938,6 +941,11 @@ TUTORIAL_NOTES = {
     'lesson-05-servo-extras': ('Lesson 5, IO-Core Basic: turnouts, a semaphore arm and a crane',
                                NOTE_SERVO + ' ' + NOTE_UNI + ' ' + NOTE_ELECTRO + ' The semaphore arm and the crane '
                                'are servos on their own.'),
+    'lesson-05-new-parts': ('Lesson 5, IO-Core Basic: only the two new servos, the semaphore arm (P4) and the crane (P8)',
+                            NOTE_SERVO + ' The turnouts and frogs of lessons 3 and 4 stay as they were: see lesson 4.'),
+    'lesson-06-turnouts-and-crane': ('Lesson 6, IO-Core Basic: the servos that the two actions move',
+                                     'No new wires: lesson 6 uses the servos of lesson 5. This picture shows only the '
+                                     'three turnouts and the crane, without frog relays and semaphore arm. ' + NOTE_SERVO),
     'lesson-06-actions': ('Lesson 6, IO-Core Basic: actions on turnouts, a semaphore arm and a crane',
                           'The wiring is that of lesson 5: actions only change what the board does, not what is '
                           'connected. ' + NOTE_SERVO + ' ' + NOTE_UNI + ' ' + NOTE_ELECTRO),
@@ -973,6 +981,12 @@ def jobs():
             name = f[:-5]
             title, note = TUTORIAL_NOTES[name]
             out.append((OUT_TUTORIAL, name, os.path.join(TUTORIAL, f), title, note, {'link_in': name.endswith('receiver')}))
+    # simpler pictures of the same board files: only some of the outputs
+    for name, f, opts in (('lesson-05-new-parts', 'lesson-05-servo-extras', {'only_outputs': {3, 4}}),
+                          ('lesson-06-turnouts-and-crane', 'lesson-06-actions',
+                           {'only_outputs': {0, 1, 2, 4}, 'no_frog': True})):
+        title, note = TUTORIAL_NOTES[name]
+        out.append((OUT_TUTORIAL, name, os.path.join(TUTORIAL, f + '.json'), title, note, opts))
     return out
 
 

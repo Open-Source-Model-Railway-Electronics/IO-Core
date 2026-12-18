@@ -91,7 +91,7 @@ route default, preset broadcast layout, preset 4).
 
 ## Update 2026-11-11: protocol v2 (GUI done, decoder still to do)
 
-See **[PROTOCOL.md](PROTOCOL.md)** for:
+See **[PROTOCOL.md](../docs/PROTOCOL.md)** for:
 - **`HELLO`**: logging in with capabilities, plus a 5 s boot window after which D0/D1 become free;
 - **routes**: 16 steps of 4 bytes (output, value, raw flag, 14-bit wait time in 0.1 s);
 - **`SERVO_LIVE`**;

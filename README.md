@@ -91,6 +91,7 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 | `hardware/` | KiCad 8 projects of every board |
 | `software/NX-Controller/`, `software/NX-Editor/` | NX control panel firmware and its route editor (web page) |
 | `docs/` | board guide, manual, examples, protocol, EEPROM map, images |
+| `devs/` | notes for the developers: to-do list, design review, hardware action list |
 | `docs/wiring/` | draw.io library and the scripts that draw the wiring diagrams |
 | `docs/site/` | the GitHub Pages landing page (the NX-Editor is published next to it) |
 | `scripts/` | build, release and presentation scripts |

@@ -396,9 +396,9 @@ You need only **two more servos** on top of lesson 4. They are plain servos, wir
 
 Nothing else changes. The turnouts, relays and push button stay as in lessons 3 and 4.
 
-The picture at the end of this lesson looks busy, because it shows the whole file: the three turnouts of lesson 4
-with their relays, and the two new servos. For this lesson, look only at the two servos marked *Semaphore arm* and
-*Crane*.
+This picture shows only the two new servos on the board:
+
+[![The two new servos of lesson 5](wiring/tutorial/lesson-05-new-parts.png)](wiring/tutorial/lesson-05-new-parts.png)
 
 ### An angle with DCC extended
 
@@ -436,7 +436,8 @@ The crane can also move without any help: out to 45°, wait 3 s, to 135°, wait 
 (address 10) or one button starts it. That is an **Action**, and actions are the subject of the next lesson. You
 find this one as input 6 of `lesson-06-actions`.
 
-**The finished wiring.** The picture shows the real board with every wire of the file. Click it to enlarge.
+**The finished wiring.** This picture shows the real board with every wire of the whole file, including the frog
+relays of lesson 4. Click it to enlarge.
 
 [![Wiring of lesson-05-servo-extras](wiring/tutorial/lesson-05-servo-extras.png)](wiring/tutorial/lesson-05-servo-extras.png)
 
@@ -452,7 +453,9 @@ value** and then waits.
 Everything that needs more than one output is an action: a track route, a crane animation, a level crossing.
 
 **Wiring:** this lesson needs no new wires. It uses the board of lesson 5. The actions only start things that are
-already connected. The wiring picture at the end of the lesson is the same as the one in lesson 5.
+already connected. This picture shows the servos that the two actions move: the three turnouts and the crane.
+
+[![The servos that the actions of lesson 6 move](wiring/tutorial/lesson-06-turnouts-and-crane.png)](wiring/tutorial/lesson-06-turnouts-and-crane.png)
 
 ### Make an action
 
@@ -496,7 +499,8 @@ settings:
 
 For an action that repeats, use *Automatic* or *Off*.
 
-**The finished wiring.** The picture shows the real board with every wire of the file. Click it to enlarge.
+**The finished wiring.** This picture is the same as in lesson 5: the real board with every wire of the whole file.
+Click it to enlarge.
 
 [![Wiring of lesson-06-actions](wiring/tutorial/lesson-06-actions.png)](wiring/tutorial/lesson-06-actions.png)
 

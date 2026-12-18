@@ -44,9 +44,7 @@ Quick reminder:
   [20. A day that runs by itself](#20-a-day-that-runs-by-itself) ·
   [21. Analog shuttle train](#21-an-analog-shuttle-train) ·
   [22. Two servos on a joystick](#22-two-servos-on-a-joystick-pan-and-tilt) ·
-  [23. Servo turnouts and a joystick on one board](#23-servo-turnouts-and-a-joystick-on-one-board) ·
-  [24. A Dutch signal with a turnout](#24-a-dutch-signal-with-a-turnout) ·
-  [25. An Austrian main signal](#25-an-austrian-main-signal-two-outputs-for-one-aspect)
+  [23. Servo turnouts and a joystick on one board](#23-servo-turnouts-and-a-joystick-on-one-board)
 - [Wiring diagrams](#wiring-diagrams)
 
 ---
@@ -519,6 +517,10 @@ IOcore board are **P1, P3, P4, P7, P8, P9**.
    click the aspect picker next to the value and tick the lamps.
 3. Lamps can also flash. Set the blink rate once per signal.
 
+Two complete signals are in the tutorial. [Lesson 7](Tutorial.md#lesson-7-a-dutch-3-aspect-signal) builds a Dutch
+3-aspect signal together with a turnout. [Lesson 8](Tutorial.md#lesson-8-an-austrian-main-signal-two-outputs-for-one-aspect)
+builds an Austrian main signal on two outputs.
+
 ---
 
 ## 16. Day and night: lights that fade slowly
@@ -726,48 +728,6 @@ The motor outputs need **PWM** pins (P1, P9). A servo on P7 or P8 takes those pi
 - Output 5: the crane servo, P18 *whole range*.
 
 The turnouts and the joystick do not get in each other's way. Every input has its own trigger and its own output.
-
----
-
-## 24. A Dutch signal with a turnout
-
-**What it does:** it drives a 3-lamp signal (green, yellow, red) at a turnout. One DCC address sets the whole route.
-The signal goes red and the turnout moves. Then the signal shows green (straight) or yellow (diverging, proceed
-slowly).
-
-**You need:** a Power-Core, a coil turnout and a 3-lamp signal with a common +.
-
-**Wiring:** the turnout goes on **P1 / P2**. The signal's common wire goes on **VCC (+)**, green on **P3**, yellow on
-**P4** and red on **P5**.
-
-**In the program:** open `tutorial/lesson-07-signal-nl.json` (**File → Open…**). It has a *4-aspect signal* with
-lamps A (green), B (yellow) and D (red), and two **actions** on address 10. One action is *straight only*
-(red → turnout straight → green). The other is *curved only* (red → turnout curved → yellow). The aspect numbers are
-green 1, yellow 2 and red 8.
-
-This recipe is lesson 7 of the tutorial. [Lesson 7](Tutorial.md#lesson-7-a-dutch-3-aspect-signal) explains every step.
-
----
-
-## 25. An Austrian main signal: two outputs for one aspect
-
-**What it does:** it drives a main signal that has more lamps than one signal output has. Two outputs (head 1 and
-head 2) together show one aspect, and one action per aspect sets both. A distant signal with two yellow or two green
-lamps sits on its own output.
-
-**Assumption:** the lamps follow the terminal list of the Roco Z21 signal decoder for the ÖBB main signal. They have
-**not** been checked against the official ÖBB signal catalogue. Check them against the signal you copy.
-
-**In the program:** open `tutorial/lesson-08-signal-austria.json` (**File → Open…**). It has these aspects:
-
-- *Halt* (DCC 20) = red.
-- *Frei* (21) = green.
-- *Frei mit 40 km/h* (22) = yellow.
-- *Frei mit 60 km/h* (23) = green on head 1 **and** on head 2.
-
-Every action sets **both** heads, so no lamp stays on from the aspect before. The distant signal is DCC 30.
-
-This recipe is lesson 8 of the tutorial. [Lesson 8](Tutorial.md#lesson-8-an-austrian-main-signal-two-outputs-for-one-aspect) explains every step.
 
 ---
 
