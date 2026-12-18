@@ -1025,6 +1025,51 @@ private slots:
         QVERIFY(sim.linkSent().isEmpty());
     }
 
+    // Block hand-over on one IO line (Manual, "D0 / D1 as normal pins"): with the board link off, a second block signal
+    // with only lamp A on D1 watches the same detector. Occupied = D1 LOW, free = D1 HIGH; the next board reads D1
+    // (through an optocoupler) as a Sensor on its D0, and its own block signal follows.
+    void blockSignalLineOnD1()
+    {
+        SimulatedDevice sim;
+        QVERIFY(sim.open(QIODevice::ReadWrite));
+        for (int o = 0; o < NumOutputs; ++o) sim.setOutput(o, OutputConfig());
+        for (int i = 0; i < NumInputs; ++i)  sim.setInput(i, InputConfig());
+        BoardSettings b = sim.board();
+        b.serialPins = true;                                     // D0 / D1 are pins, no board link
+        sim.setBoard(b);
+        InputConfig det; det.type = Sensor; det.pin = 5;         // the detector of this board's block
+        sim.setInput(4, det);
+        sim.setOutput(0, makeBlockSignal(4, -1, 3, PinNA, 6));   // its own signal: green D3, red D6
+        OutputConfig line = makeBlockSignal(4, -1, 1, PinNA, PinNA);
+        line.data[0] = 0x00;                                    // own block occupied: off = LOW
+        line.data[1] = 0x01;                                    // (no next block)
+        line.data[2] = 0x01;                                    // free: lamp A on = HIGH
+        sim.setOutput(1, line);
+        // the next board: a Sensor on D0 and a block signal that watches it
+        InputConfig fromPrev; fromPrev.type = Sensor; fromPrev.pin = 0;
+        sim.setInput(5, fromPrev);
+        sim.setOutput(2, makeBlockSignal(5, -1, 8, PinNA, 9));   // green D8, red D9
+        sim.advanceClock(5100);
+        QTRY_VERIFY(sim.serialIsIO());
+        QTRY_COMPARE(int(sim.pin(1).level), 1);                  // free
+        QCOMPARE(int(sim.pin(3).level), 1);                      // green
+        sim.clearLinkSent();
+        QTest::qWait(150);
+        sim.setPinLevel(5, false);                               // a train in the block
+        QTRY_COMPARE(int(sim.pin(1).level), 0);                  // D1 goes LOW
+        QCOMPARE(int(sim.pin(6).level), 1);                      // red at the same time
+        QCOMPARE(int(sim.pin(3).level), 0);
+        sim.setPinLevel(0, false);                               // the wire to D0: occupied on the next board
+        QTRY_COMPARE(int(sim.pin(9).level), 1);                  // its signal goes red
+        QCOMPARE(int(sim.pin(8).level), 0);
+        sim.setPinLevel(5, true);
+        QTRY_COMPARE(int(sim.pin(1).level), 1);                  // free again
+        QCOMPARE(int(sim.pin(3).level), 1);
+        sim.setPinLevel(0, true);
+        QTRY_COMPARE(int(sim.pin(8).level), 1);
+        QVERIFY(sim.linkSent().isEmpty());                       // nothing went out as a link frame
+    }
+
     // IOcore.ino serialCheck(): after the serial window without a GUI the UART becomes the board link (9600 baud),
     // whatever the configuration. A short press on the config button gives the GUI a new window.
     void serialBecomesBoardLink()
