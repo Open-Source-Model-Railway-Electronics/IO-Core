@@ -167,7 +167,6 @@ private:
 
     QComboBox      *m_port = nullptr;
     QComboBox      *m_preset = nullptr;
-    QComboBox      *m_boardType = nullptr;
     QTimer         *m_liveTimer = nullptr;
     QTimer         *m_analogTimer = nullptr;    // live reading of analog pins, every 250 ms
     QLineEdit      *m_inName = nullptr;

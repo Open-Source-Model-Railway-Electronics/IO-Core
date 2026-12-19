@@ -325,7 +325,7 @@ detector).
 
 **In the program:**
 
-1. Open *Board settings…* and tick **Own wait time per action step**. Otherwise every step waits the same time.
+1. Open *Board → Board settings…* and tick **Own wait time per action step**. Otherwise every step waits the same time.
 2. Add an output of type **Servo** for the crane arm. Straight = parked, curved = over the tender.
 3. Add an input on the sensor's pin with **Function: Action**, and give it these steps:
 

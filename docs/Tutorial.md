@@ -131,7 +131,7 @@ wires. The picture at the end of this lesson shows all the wires.
 
 ### Set it up: one turnout first
 
-1. Open **Board settings…** and choose the board type **Power-Core**.
+1. Open **Board → Board settings…** and choose the board type **Power-Core**.
 2. Open **output 1** and choose the type **Double pulse**. Set **Pin A** to P1 and **Pin B** to P2.
 3. Set the **switch time** to **200 ms**. If it is too short, the turnout does not move. If it is too long, the
    coil gets hot. Never use *steady* for a coil: it burns out.
@@ -259,7 +259,7 @@ The picture at the end of this lesson shows all the wires.
 
 ### Set it up
 
-1. Open **Board settings…** and choose the board type **IO-Core Basic**.
+1. Open **Board → Board settings…** and choose the board type **IO-Core Basic**.
 2. Open **output 1**. Choose the type **Servo** and pin **P1**.
 3. Set the two end positions with the sliders: **Position 0 (curved)** and **Position 1 (straight)**. Tick **Live**
    and the servo moves while you slide. Start with 80° and 100°.

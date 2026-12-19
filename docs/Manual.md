@@ -77,7 +77,7 @@ setup. It replaces the program and leaves your own files alone.
    *Connected*.
 4. **The first time**, or when the program says the firmware is too old, choose **Board → Flash firmware…**. This
    puts the newest firmware on the board. See [Updating the firmware](#updating-the-firmware).
-5. Open **Board settings…** and choose the **board type** (IO-Core Basic, Power-Core, Arduino Nano or DCCnext). Also
+5. Open **Board → Board settings…** and choose the **board type** (IO-Core Basic, Power-Core, Arduino Nano or DCCnext). Also
    give the board a **name**.
 
 No board yet? Everything works offline, and **Simulate** shows what a board would do.
@@ -109,7 +109,6 @@ break the board: just try again.
 | **Port / Connect** | Choose the COM port of your board and click **Connect**. Next to it you see the state: *Offline*, *Connected* or *Simulation*. ⟳ looks for ports again. |
 | **Read board / Write all** | **Read board** loads what is on the board (it replaces what is on screen). **Write all** puts everything on screen on the board. |
 | **Preset** | A ready-made configuration. Choose one and click **Apply**. |
-| **Board / Board settings…** | Which board you have and the settings for the whole board. |
 | **GUI mode** | Configure, Simulate or Live test, see below. |
 
 The **inputs** are in the left column and the **outputs** are in the right column. A line from an input to an
@@ -163,7 +162,9 @@ higher level. Switching down never deletes settings.
 - **Connect**, **Read board**, **Write changes**: the same as the buttons. *Write changes* only writes what you
   changed.
 - **Revert**: throws away the changes that are not on the board yet.
-- **Board settings / Apply a preset**: the same as the buttons.
+- **Board settings…**: the name of the board, the board type and the other settings of the whole board. See
+  [Board settings](#board-settings). There is no button for it: it is only in this menu.
+- **Apply a preset**: the same as the **Apply** button.
 - **Flash firmware**: puts the newest firmware on the board.
 - **Phone remote**: lets you adjust servos with your phone while you stand at the layout. See below.
 - **Set up Bluetooth (HC-05)**: sets up a wireless connection instead of the USB cable. See below.
@@ -192,6 +193,9 @@ higher level. Switching down never deletes settings.
 A preset is a ready-made configuration for a common job, such as *16 servos*, *8 servos + unifrog relay* or
 *8 double pulse*. Choose one in the **Preset** list at the top and click **Apply**. The preset replaces what is
 on screen, so save your own work first.
+
+The preset **Empty** has nothing in use: no outputs and no inputs. Use it to start from nothing, for example to import
+parts into it. The program itself starts with **Starter: 1 input, 1 output**.
 
 ## Reusing parts: export and import
 

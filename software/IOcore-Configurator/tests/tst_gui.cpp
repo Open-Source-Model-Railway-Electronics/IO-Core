@@ -244,19 +244,27 @@ class TestGui : public QObject
         return false;
     }
 
-    // The toolbar's board type combo; choosing an item there is what the user does
+    // Board > Board settings…: the board type is chosen in that window, like the user does
     static void chooseBoardType(MainWindow &w, int type)
     {
-        for (QComboBox *c : w.findChildren<QComboBox *>())
-            if (c->findData(int(BoardDccNext)) >= 0 && c->itemText(c->findData(int(BoardDccNext))) == boardTypeName(BoardDccNext))
-            {
-                const int i = c->findData(type);
-                QVERIFY(i >= 0);
-                c->setCurrentIndex(i);
-                emit c->activated(i);
-                return;
-            }
-        QFAIL("no board type combo");
+        Popups popups;
+        bool done = false;
+        popups.onDialog = [&](QDialog *d) {
+            if (d->windowTitle() != QLatin1String("Board settings")) return false;
+            for (QComboBox *c : d->findChildren<QComboBox *>())
+                if (c->findText(boardTypeName(BoardDccNext)) >= 0)
+                {
+                    const int i = c->findData(type);
+                    if (i >= 0) c->setCurrentIndex(i);
+                    done = i >= 0;
+                    break;
+                }
+            d->accept();
+            return true;
+        };
+        for (QAction *a : w.findChildren<QAction *>())
+            if (a->text() == QStringLiteral("Board settings…")) { a->trigger(); break; }
+        QVERIFY(done);
     }
 
     QTemporaryDir m_settingsDir;
@@ -1978,7 +1986,7 @@ private slots:
         QVERIFY(fn->isEnabled() && type->isEnabled());
         auto *preset = w.findChild<QComboBox *>(QStringLiteral("presetCombo"));
         QVERIFY(preset);
-        QCOMPARE(offered(preset).size(), 9);                 // every preset: one above the level raises it
+        QCOMPARE(offered(preset).size(), 10);                 // every preset: one above the level raises it
         maybeScreenshot(w, "level-beginner.png");
 
         // Advanced: + effects, signal, PWM, sound, frog relays, analog, custom values, 'Route starts on', D0 / D1
@@ -1995,7 +2003,7 @@ private slots:
         QVERIFY(readAs->isVisibleTo(ied));
         QVERIFY(startsOn->isVisibleTo(ied));
         QVERIFY(!checkBox(oed, QStringLiteral("Follows a detector (semaphore arm)"))->isVisibleTo(oed));
-        QCOMPARE(offered(preset).size(), 9);
+        QCOMPARE(offered(preset).size(), 10);
 
         // Expert: + block signal, sensor input, semaphore arm
         expert->trigger();
@@ -2493,6 +2501,35 @@ private slots:
     }
 
     // ── Start screen, presets ───────────────────────────────────────────────
+    void emptyPresetIsReallyEmpty()
+    {
+        // "Empty" has nothing in use: apply it, then import (the starter has 1 input and 1 output)
+        const BoardConfig e = shippedPreset("empty");
+        for (const OutputConfig &o : e.outputs) QCOMPARE(int(o.type), int(OutputNotInUse));
+        for (const InputConfig &i : e.inputs)   QCOMPARE(int(i.type), int(InputNotInUse));
+        const BoardConfig starter = shippedPreset("starter-1-input-1-output");
+        QCOMPARE(int(starter.outputs[0].type), int(SingleSteady));
+        QCOMPARE(int(starter.inputs[0].type), int(Latching));
+    }
+
+    void boardTypeIsOnlyInTheBoardSettings()
+    {
+        // no board type combo and no settings button in the toolbar: Board > Board settings… has both
+        MainWindow w;
+        w.resize(1320, 900);
+        w.show();
+        for (QComboBox *c : w.findChildren<QComboBox *>())
+            QVERIFY(c->findText(boardTypeName(BoardDccNext)) < 0);
+        chooseBoardType(w, BoardPowerCore);
+        QCOMPARE(int(w.findChild<ConnectionView *>()->board().board.type), int(BoardPowerCore));
+        bool inMenu = false;
+        for (QMenu *m : w.menuBar()->findChildren<QMenu *>())
+            if (m->title() == QStringLiteral("&Board"))
+                for (QAction *a : m->actions())
+                    inMenu |= a->text() == QStringLiteral("Board settings…");
+        QVERIFY(inMenu);
+    }
+
     void startScreenIsAnEmptyBoard()
     {
         MainWindow w;
@@ -2558,7 +2595,7 @@ private slots:
         QVERIFY(combo);
         const QDir dir(MainWindow::presetsDir());
         const QStringList files = dir.entryList({ QStringLiteral("*.json") }, QDir::Files);
-        QCOMPARE(files.size(), 9);
+        QCOMPARE(files.size(), 10);
         QCOMPARE(combo->count(), files.size());
         QStringList names;
         for (int k = 0; k < combo->count(); ++k)
@@ -2568,10 +2605,11 @@ private slots:
             QVERIFY(files.contains(QFileInfo(combo->itemData(k).toString()).fileName()));
         }
         // "presetName" from the file: "Empty" first, then by name with the numbers in order
-        QCOMPARE(names, QStringList({ "Empty: 1 input, 1 output",
+        QCOMPARE(names, QStringList({ "Empty",
                                       "4 double pulse + electrofrog relays", "5 double pulse + unifrog relay",
                                       "5 servos + electrofrog relays", "8 double pulse", "8 double steady",
-                                      "8 servos + unifrog relay", "16 servos", "16 single steady" }));
+                                      "8 servos + unifrog relay", "16 servos", "16 single steady",
+                                      "Starter: 1 input, 1 output" }));
 
         // what is in them: pins from D3 upwards (D3-D12, A0-A5, never D13), input n -> output n from DCC 1
         const BoardConfig s16 = shippedPreset("16-servos");
@@ -2629,7 +2667,7 @@ private slots:
         popups.onDialog = [&](QDialog *d) {
             auto *start = d->findChild<QComboBox *>();
             if (!start || d->windowTitle() != QLatin1String("New board")) return false;
-            listed = start->count() == 9 && start->currentText() == QLatin1String("Empty: 1 input, 1 output");
+            listed = start->count() == 10 && start->currentText() == QLatin1String("Empty");
             start->setCurrentIndex(start->findText(QStringLiteral("8 double steady")));
             d->findChild<QLineEdit *>()->setText(QStringLiteral("Yard"));
             d->accept();

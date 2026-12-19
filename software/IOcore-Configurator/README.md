@@ -76,7 +76,7 @@ problem.
   `Documents/IOcore/boards/<name>.json` (readable JSON, explained in its `about` field). *Save* always asks
   for the file name; the previous version goes to `boards/backup/`. *Read board* takes the names of inputs and
   outputs from the board's file, the board wins for the settings.
-- **New board (offline)…**: a name and a preset to start with (default *Empty: 1 input, 1 output*).
+- **New board (offline)…**: a name and a preset to start with (default *Empty*, a board with nothing in use).
 - **Open example…**: the files in `examples/` (next to the exe, or in the source tree for a development build)
   with a short description. An example opens without a file name, so *Save* asks for a new one.
 - **Export…**: the in-use outputs, inputs and / or board settings in a board file of their own (other slots

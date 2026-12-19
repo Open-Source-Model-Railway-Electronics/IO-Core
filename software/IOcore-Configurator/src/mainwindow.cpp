@@ -46,6 +46,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
+#include <QHBoxLayout>
 #include <QHash>
 #include <QHeaderView>
 #include <QJsonArray>
@@ -74,7 +75,8 @@
 using namespace Gpio;
 
 // ── Presets: board files shipped in presets/ next to the program (read only) ─
-static const char *const kEmptyPreset = "empty-1-input-1-output.json";   // also the start screen
+static const char *const kEmptyPreset = "empty.json";                     // nothing in use: the default of a new board, for an import
+static const char *const kStartPreset = "starter-1-input-1-output.json";   // the start screen
 
 struct PresetFile
 {
@@ -131,9 +133,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     m_sound = new SoundPlayer(this);
     connect(m_sound, &SoundPlayer::message, this, [this](const QString &m) { statusBar()->showMessage(m, 6000); });
 
-    // Start screen, offline in Configure: an empty board with 1 input and 1 output (the "Empty" preset).
+    // Start screen, offline in Configure: a board with 1 input and 1 output (the "Starter" preset).
     PresetFile empty;
-    if (readPreset(QDir(presetsDir()).filePath(QLatin1String(kEmptyPreset)), empty))
+    if (readPreset(QDir(presetsDir()).filePath(QLatin1String(kStartPreset)), empty))
     {
         m_edit.outputs = empty.board.outputs;
         m_edit.inputs  = empty.board.inputs;
@@ -674,8 +676,6 @@ void MainWindow::setBoardType(int type)
     QSettings().setValue(QStringLiteral("board/type"), boardTypeKey(m_edit.board.type));   // the key: values may change
     m_inEd->setTimingEnabled(m_edit.board.timing);
     updateInputEditorLimits();           // the step pool depends on the timing setting
-    if (m_boardType)
-        m_boardType->setCurrentIndex(m_boardType->findData(int(m_edit.board.type)));
     m_outEd->refreshPinCombos();
     m_inEd->refreshPinCombos();
     refreshAll();
@@ -765,24 +765,10 @@ void MainWindow::buildToolbar()
     m_actPreset = tb->addAction(tr("Apply"), this, &MainWindow::applyPreset);
     tb->addSeparator();
 
-    m_boardType = new QComboBox;
-    for (int t = 0; t < BoardTypeCount; ++t)
-        m_boardType->addItem(boardTypeName(quint8(t)), t);
-    m_boardType->setCurrentIndex(m_boardType->findData(int(m_edit.board.type)));
-    m_boardType->setToolTip(tr("Which board this is: decides which pins exist and what they can do"));
-    connect(m_boardType, QOverload<int>::of(&QComboBox::activated), this, [this](int i) {
-        const quint8 old = m_edit.board.type;
-        setBoardType(m_boardType->itemData(i).toInt());
-        if (m_link->isReady() && m_link->caps().boardSettings)
-            m_link->writeBoard(m_edit.board);
-        markFileDirty();
-        if (m_edit.board.type != old)
-            warnBoardProblems();
-    });
-    tb->addWidget(new QLabel(tr(" Board ")));
-    tb->addWidget(m_boardType);
-    tb->addWidget(Info::button(QStringLiteral("board.dccnext")));
-    m_actBoardSettings = tb->addAction(tr("Board settings…"), this, &MainWindow::editBoardSettings);
+    // The board type and the other settings of the whole board are in the Board menu: Board > Board settings…
+    m_actBoardSettings = new QAction(tr("Board settings…"), this);
+    m_actBoardSettings->setToolTip(tr("The name, the board type and the other settings of the whole board"));
+    connect(m_actBoardSettings, &QAction::triggered, this, &MainWindow::editBoardSettings);
 
     // Menus
     QMenu *file = menuBar()->addMenu(tr("&File"));
@@ -2627,7 +2613,6 @@ void MainWindow::updateEditing()
     for (QWidget *w : m_editWidgets) if (w) w->setEnabled(edit);
     if (m_actPreset) m_actPreset->setEnabled(edit);
     if (m_actBoardSettings) m_actBoardSettings->setEnabled(edit);
-    if (m_boardType) m_boardType->setEnabled(edit);
 }
 
 void MainWindow::askBoardName()
@@ -2682,7 +2667,12 @@ void MainWindow::editBoardSettings()
     blink->setToolTip(tr("How fast flashing lamps of block signals blink. 1 Hz = 60 times a minute; "
                          "1.5 Hz = 90 a minute."));
     form->addRow(tr("Name"), name);
-    form->addRow(tr("Board type"), type);
+    type->setToolTip(tr("Which board this is: decides which pins exist and what they can do"));
+    auto *typeRow = new QHBoxLayout;
+    typeRow->setContentsMargins(0, 0, 0, 0);
+    typeRow->addWidget(type, 1);
+    typeRow->addWidget(Info::button(QStringLiteral("board.dccnext")));     // what is different on a DCCnext
+    form->addRow(tr("Board type"), typeRow);
     form->addRow(QString(), timing);
     form->addRow(tr("Wait time per step"), delay);
     form->addRow(tr("Action interlocking"), interlock);
