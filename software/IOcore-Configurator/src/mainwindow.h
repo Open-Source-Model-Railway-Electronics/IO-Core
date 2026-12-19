@@ -40,7 +40,9 @@ public:
     bool importParts(const QString &path, int sections, bool sameNumbers);
     bool openExample(const QString &path);    // like loadFile, but without a file path: Save asks for a name
     QString filePath() const { return m_filePath; }   // the board file on screen; empty: Save asks for a name
-    static QString examplesDir();             // examples/ next to the exe, or in the source tree
+    static QString examplesDir();             // Documents\IOcore\examples, next to the boards folder
+    static QString bundledExamplesDir();      // the examples that come with the program: examples/ next to the exe
+    static void installExamples();            // copy the bundled examples to examplesDir(), once per program version
     void setLevel(int level);                 // user level (Ui::Level): what the GUI offers, never the configuration
     static QString boardsDir();               // where <board name>.json files are kept
     static QString presetsDir();              // presets/ next to the exe, or in the source tree (read only)

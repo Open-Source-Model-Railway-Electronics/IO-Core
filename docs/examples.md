@@ -51,30 +51,35 @@ Quick reminder:
 
 ## Ready-made example files
 
-Open them with **File → Open example…**. Change what you like and save the file under your own name. Most of them
-run in **Simulate**, so you can try them without a board. The exceptions are the decoder files (relays, servos,
-coils, point motors) and the files for importing (`ladder-8-button-addon`, `dcc-inputs-*`).
+Open them with **File → Open example…**. The examples are in `Documents\IOcore\examples`, next to your `boards`
+folder. Change what you like and save the file under your own name. Every file runs in **Simulate**, so you can try
+it without a board.
 
-Those files are made to be **imported**. Do it in this order:
+**A decoder example works at once.** The decoder files (relays, servos, coils, point motors) have a DCC input on
+every output: DCC 1 drives output 1, DCC 2 drives output 2, and so on. The board setting **Teach the DCC address**
+is on as well: press the config button twice, send a turnout command from your command station, and that address
+becomes the first one. The others follow.
 
-1. Import the outputs of the decoder you want: **File → Import…**, tick **Outputs**, choose *Same numbers* on an empty board.
-2. Then import the 8 or 16 **inputs**: `dcc-inputs-8-sequential` or `dcc-inputs-16-sequential`. Input *k* drives output *k*.
+You can also **import** a decoder into a board of your own. Tick all three parts in **File → Import…**: *Outputs*,
+*Inputs* and *Board settings*. You get the same working decoder.
 
-Import the outputs first, because the inputs keep the output numbers of their file.
+Two files are only made for importing, to add something to your own board: `ladder-8-button-addon` (the 8 buttons
+of a Button Addon) and `dcc-inputs-8-sequential` or `dcc-inputs-16-sequential` (DCC inputs for outputs you made
+yourself).
 
 Each file is made for one of the two IOcore boards (see the [board guide](Board.md#which-board-do-i-need)).
 The program warns you when a file asks for something the board cannot do. Pins are called P1–P18, like on the board.
 
 | File | What it is | DCC | Board | Wiring |
 |---|---|---|---|---|
-| `relay-decoder-16` | 16 relays (single steady) on two 8-channel relay modules that switch on HIGH | – | IO-Core Basic | [relays][B-rel] |
-| `servo-decoder-16` | 16 servos | – | IO-Core Basic | [wiring](wiring/examples/servo-decoder-16.png) |
-| `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | – | IO-Core Basic | [wiring](wiring/examples/servo-decoder-8-unifrog.png) |
-| `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | – | IO-Core Basic | [wiring](wiring/examples/servo-decoder-5-electrofrog.png) |
-| `mp1-decoder-8` | 8 point motors with 3 wires (MTB MP1), directly on the outputs (double steady) | – | Power-Core | [wiring](wiring/examples/mp1-decoder-8.png) |
-| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays | – | Power-Core | [wiring](wiring/examples/coil-decoder-8.png) |
-| `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays (12 V) each on P9–P16 | – | Power-Core | [wiring](wiring/examples/coil-decoder-4-electrofrog.png) |
-| `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay (12 V) each on P11–P15; P16 free | – | Power-Core | [wiring](wiring/examples/coil-decoder-5-unifrog.png) |
+| `relay-decoder-16` | 16 relays (single steady) on two 8-channel relay modules that switch on HIGH | 1–16 | IO-Core Basic | [relays][B-rel] |
+| `servo-decoder-16` | 16 servos | 1–16 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-16.png) |
+| `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | 1–8 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-8-unifrog.png) |
+| `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | 1–5 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-5-electrofrog.png) |
+| `mp1-decoder-8` | 8 point motors with 3 wires (MTB MP1), directly on the outputs (double steady) | 1–8 | Power-Core | [wiring](wiring/examples/mp1-decoder-8.png) |
+| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays | 1–8 | Power-Core | [wiring](wiring/examples/coil-decoder-8.png) |
+| `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays (12 V) each on P9–P16 | 1–4 | Power-Core | [wiring](wiring/examples/coil-decoder-4-electrofrog.png) |
+| `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay (12 V) each on P11–P15; P16 free | 1–5 | Power-Core | [wiring](wiring/examples/coil-decoder-5-unifrog.png) |
 | `signals-8x2-lamps` | 8 signals red / green, common + | 1–8 | Power-Core | [wiring](wiring/examples/signals-8x2-lamps.png) |
 | `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 | Power-Core | [wiring](wiring/examples/signals-5x3-lamps.png) |
 | `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 | Power-Core | [wiring](wiring/examples/signals-4x4-lamps.png) |
@@ -87,7 +92,7 @@ The program warns you when a file asks for something the board cannot do. Pins a
 | `ladder-16-routes-a6-a7` | 16 actions from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [wiring](wiring/examples/ladder-16-routes-a6-a7.png) |
 | `wait-for-input-demo` | An action that waits: LED 1 on, wait for DCC 11 straight, LED 2 on, wait for DCC 11 curved, LED 3 on. Try it in Simulate | 10, 11 | IO-Core Basic | [wiring](wiring/examples/wait-for-input-demo.png) |
 | `ladder-8-button-addon` | The 8 buttons of one Button Addon (1 kΩ steps, 10 kΩ pull-up) on P17, as 8 actions without steps. For importing: tick **Inputs** only | – | IO-Core Basic | [Button Addon](Board.md#button-addon) |
-| `dcc-inputs-8-sequential` | 8 inputs on DCC 1–8, input *k* drives output *k*, with the board setting **learn the address**: teach the first address with the config button and the other seven follow. The inputs for the decoder files above. For importing: tick **Inputs** (and **Board settings** for the learn option; that also sets the board type to IO-Core Basic) | 1–8 | IO-Core Basic | – |
+| `dcc-inputs-8-sequential` | 8 inputs on DCC 1–8, input *k* drives output *k*, with the board setting **teach the address**: teach the first address with the config button and the other seven follow. For your own outputs: the decoder files above have their inputs already. For importing: tick **Inputs** (and **Board settings** for the teach option; that also sets the board type to IO-Core Basic) | 1–8 | IO-Core Basic | – |
 | `dcc-inputs-16-sequential` | The same with 16 inputs on DCC 1–16 | 1–16 | IO-Core Basic | – |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
 | `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on P17 | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
@@ -254,8 +259,8 @@ motor runs the wrong way, swap poz1 and poz2.
 **In the program:**
 
 1. Use the output type **Double steady**. Pin A on gives one position and pin B on gives the other.
-2. Open the example `mp1-decoder-8`, which has 8 motors, and import its outputs.
-3. Then import the inputs of `dcc-inputs-8-sequential`. This gives you DCC addresses 1 to 8.
+2. Open the example `mp1-decoder-8`. It has 8 motors on DCC addresses 1 to 8. Or import all three parts of it
+   (*Outputs*, *Inputs*, *Board settings*) into a board of your own.
 
 **The frog:** the MP1 has a change-over contact of its own for the frog of the turnout (1 A, see its manual). So the
 board needs no frog relays for it.

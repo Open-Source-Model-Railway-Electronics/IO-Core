@@ -259,9 +259,17 @@ class TestGui : public QObject
         QFAIL("no board type combo");
     }
 
+    QTemporaryDir m_settingsDir;
+
 private slots:
     void initTestCase()
     {
+        // settings in a file of their own: without an organization name QSettings cannot store anything, and the
+        // tests must not touch the settings of the person who runs them
+        QCoreApplication::setOrganizationName(QStringLiteral("IOcore-tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_gui"));
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_settingsDir.path());
         Ui::setLevel(Ui::Expert);               // most tests use every feature; the level tests switch themselves
         QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);   // file dialogs Popups can answer
     }
@@ -2356,7 +2364,81 @@ private slots:
         QVERIFY(seen && freeSlots);                          // "into free slots" is the default
         QCOMPARE(int(view->board().outputs[1].type), int(ServoType));   // into the first free output
         QCOMPARE(int(view->board().outputs[0].type), int(SingleSteady));
+        // the next import starts in the folder of this one (an example after an example: no digging for the path)
+        QCOMPARE(QSettings().value(QStringLiteral("files/importDir")).toString(), QFileInfo(path).absolutePath());
+        QSettings().remove(QStringLiteral("files/importDir"));
         QCOMPARE(int(view->board().inputs[0].type), int(InputNotInUse)); // inputs not ticked
+    }
+
+    void pulseOutputsShowTheirPins()
+    {
+        // Simulate / live test: a double output shows one dot per pin (A blue = straight, B red = curved), and a
+        // pulse output lights its pin only while the pulse lasts, so you can see the pulse and which coil gets it.
+        BoardConfig b;
+        b.board.type = BoardPowerCore;
+        b.outputs[0].type = DoublePulse;  b.outputs[0].pinA = 3; b.outputs[0].pinB = 4; b.outputs[0].setSwitchTime(20);
+        b.outputs[1].type = SinglePulse;  b.outputs[1].pinA = 5; b.outputs[1].setSwitchTime(2);
+        b.outputs[2].type = DoubleSteady; b.outputs[2].pinA = 6; b.outputs[2].pinB = 7;
+        QTemporaryDir dir;
+        MainWindow w;
+        w.resize(1320, 900);
+        w.show();
+        QVERIFY(w.loadFile(writeBoard(dir, "pulses.json", b)));
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        view->setLiveMode(true);
+        auto dot = [view](int output, int dx) {
+            const QImage img = view->grab().toImage();
+            const QRectF r = view->outputRect(output);
+            return img.pixelColor(int(r.right() - 24 + dx), int(r.center().y()));
+        };
+        auto isBlue = [](const QColor &c) { return c.red() < 100 && c.blue() > 200; };
+        auto isRed  = [](const QColor &c) { return c.red() > 200 && c.green() < 100; };
+
+        view->setOutputLive(0, 1, 0);                           // straight: a pulse on pin A
+        view->setOutputLive(2, 1, 0);
+        if (!qgetenv("IOCORE_SHOT_DIR").isEmpty())
+            view->grab().save(QString::fromLocal8Bit(qgetenv("IOCORE_SHOT_DIR")) + QStringLiteral("/pulse-outputs.png"));
+        QVERIFY(isBlue(dot(0, -10)));
+        QVERIFY(!isRed(dot(0, 10)));
+        view->setOutputLive(0, 0, 0);                           // curved: a pulse on pin B
+        QVERIFY(isRed(dot(0, 10)));
+        QVERIFY(!isBlue(dot(0, -10)));
+        view->setOutputLive(1, 0, 0);                           // a single pulse output pulses on every command
+        QVERIFY(isBlue(dot(1, 0)));
+        view->setOutputLive(2, 0, 0);                           // steady: the pin stays on
+        QVERIFY(isRed(dot(2, 10)));
+        QTest::qWait(500);                                      // the pulses are over, the steady pin is not
+        QVERIFY(!isRed(dot(0, 10)) && !isBlue(dot(0, -10)));
+        QVERIFY(!isBlue(dot(1, 0)));
+        QVERIFY(isRed(dot(2, 10)));
+    }
+
+    void installExamplesCopiesOncePerVersion()
+    {
+        // the examples are copied to Documents\IOcore\examples at the first start of a program version
+        QTemporaryDir dir;
+        QSettings s;
+        const QVariant oldDir = s.value(QStringLiteral("files/examplesDir"));
+        const QVariant oldVersion = s.value(QStringLiteral("files/examplesVersion"));
+        s.setValue(QStringLiteral("files/examplesDir"), dir.filePath(QStringLiteral("examples")));
+        s.remove(QStringLiteral("files/examplesVersion"));
+        const QString oldApp = QApplication::applicationVersion();
+        QApplication::setApplicationVersion(QStringLiteral("1.0"));
+        MainWindow::installExamples();
+        const QDir to(MainWindow::examplesDir());
+        QVERIFY(to.exists(QStringLiteral("servo-decoder-16.json")));
+        QVERIFY(to.exists(QStringLiteral("coil-decoder-8.json")));
+        QFile::remove(to.filePath(QStringLiteral("routes-demo.json")));
+        MainWindow::installExamples();                             // same version: nothing is copied again
+        QVERIFY(!to.exists(QStringLiteral("routes-demo.json")));
+        QApplication::setApplicationVersion(QStringLiteral("1.1"));
+        MainWindow::installExamples();                             // new version: the examples are put back
+        QVERIFY(to.exists(QStringLiteral("routes-demo.json")));
+        QApplication::setApplicationVersion(oldApp);
+        if (oldDir.isValid()) s.setValue(QStringLiteral("files/examplesDir"), oldDir);
+        else                  s.remove(QStringLiteral("files/examplesDir"));
+        if (oldVersion.isValid()) s.setValue(QStringLiteral("files/examplesVersion"), oldVersion);
+        else                      s.remove(QStringLiteral("files/examplesVersion"));
     }
 
     void openExampleIsATemplate()
@@ -2364,7 +2446,7 @@ private slots:
         MainWindow w;
         w.resize(1320, 900);
         w.show();
-        const QDir examples(MainWindow::examplesDir());
+        const QDir examples(MainWindow::bundledExamplesDir());
         const QStringList files = examples.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name);
         QVERIFY(files.size() >= 5);
         Popups popups;
@@ -2386,7 +2468,7 @@ private slots:
         MainWindow w;
         w.resize(1320, 900);
         w.show();
-        const QDir examples(MainWindow::examplesDir());
+        const QDir examples(MainWindow::bundledExamplesDir());
         QStringList paths;                                    // the examples and the results of the tutorial lessons
         for (const QString &f : examples.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name))
             paths << examples.filePath(f);

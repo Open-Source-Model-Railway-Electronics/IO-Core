@@ -846,13 +846,13 @@ void InputEditor::refresh()
     m_useAddr->setChecked(hasAddr);
     m_addr->setValue(hasAddr ? m_cfg.address : qMax(1, m_index + 1));
     m_addr->setEnabled(hasAddr && !m_learnFollows);
-    m_addr->setToolTip(m_learnFollows ? tr("Learned address: the first address of this board plus the number of "
+    m_addr->setToolTip(m_learnFollows ? tr("Taught address: the first address of this board plus the number of "
                                            "inputs with an address before this one. Change the first one.")
                                       : QString());
     m_useAddr->setEnabled(info.usesAddress && !m_cfg.isFollow()     // follow: the voltage decides, DCC is ignored
                           && !(m_learnOn && isRouteType(m_cfg.type)));   // learned addresses: no routes on DCC
     if (m_learnOn && isRouteType(m_cfg.type))
-        m_useAddr->setToolTip(tr("This board learns its DCC addresses (board settings): an action has no DCC address."));
+        m_useAddr->setToolTip(tr("The DCC addresses of this board are taught with the config button (board settings): an action has no DCC address."));
     else
         m_useAddr->setToolTip(QString());
     Ui::selectData(m_readAs, m_cfg.analog);

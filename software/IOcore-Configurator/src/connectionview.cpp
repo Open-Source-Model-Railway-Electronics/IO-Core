@@ -20,6 +20,12 @@
 
 using namespace Gpio;
 
+// How long a pulse output shows as on: at least a blink you can see, the real pulse of a coil is often 100 to 200 ms
+static qint64 pulseMs(const OutputConfig &c)
+{
+    return qMax<qint64>(250, qint64(c.switchTime()) * qMax(1, outputTypeInfo(c).timeUnitMs));
+}
+
 static constexpr qreal Margin = 16;
 static constexpr qreal Top    = 44;     // below the column headers
 static constexpr qreal NodeH  = 46;
@@ -47,6 +53,7 @@ ConnectionView::ConnectionView(QWidget *parent) : QWidget(parent)
     m_sensorHeld.fill(false, NumInputs);
     m_liveFlashOut.fill(-100000, NumOutputs);
     m_liveFlashIn.fill(-100000, NumInputs);
+    m_livePulseAt.fill(-100000, NumOutputs);
     m_liveClock.start();
     m_liveAnim = new QTimer(this);
     m_liveAnim->setInterval(33);
@@ -58,6 +65,12 @@ ConnectionView::ConnectionView(QWidget *parent) : QWidget(parent)
         for (int o = 0; o < NumOutputs && m_live && !busy; ++o)      // flashing signal lamps keep it running
         {
             const OutputConfig &c = m_board.outputs[o];
+            if (c.type == SinglePulse || c.type == DoublePulse)     // a pulse that is on right now
+                busy = m_liveClock.elapsed() - m_livePulseAt[o] < pulseMs(c);
+            if (c.type == SingleFlashing || c.type == DoubleFlashing)
+                busy = m_liveState[o] >= 0;
+            if (busy)
+                break;
             const int aspect = m_liveRaw[o] ? m_liveValue[o] : c.data[0];
             busy = (c.type == FourToneSignal || c.type == BlockSignal) && m_liveState[o] >= 0 && (aspect & 0xF0);
         }
@@ -149,6 +162,8 @@ void ConnectionView::setOutputLive(int o, int state, int value)
     if (state != 2)            m_liveState[o] = state;
     else if (m_liveState[o] < 0) m_liveState[o] = 1;
     m_liveFlashOut[o] = m_liveClock.elapsed();
+    if (state != 2)
+        m_livePulseAt[o] = m_liveClock.elapsed();
     m_liveAnim->start();
     update();
 }
@@ -354,6 +369,39 @@ void ConnectionView::drawOutputLive(QPainter &p, int o)
                            : m_liveValue[o] ? QStringLiteral("♪ %1").arg(m_liveValue[o]) : QStringLiteral("♪ ■");
         p.setPen(flash > 0 ? QColor(0xF5, 0x9E, 0x0B) : kText);
         p.drawText(box, Qt::AlignCenter, text);
+    }
+    else if (c.type == SinglePulse || c.type == SingleFlashing || c.type == DoubleSteady || c.type == DoublePulse
+             || c.type == DoubleFlashing)
+    {
+        // The pins themselves: one dot per pin. A lit dot = that pin is high. A coil needs a pulse on pin A (straight,
+        // blue) or on pin B (curved, red), so the two dots show the pulse and which coil gets it.
+        const qint64 age = m_liveClock.elapsed() - m_livePulseAt[o];
+        const bool pulsing = age >= 0 && age < pulseMs(c);
+        const bool phase = (m_liveClock.elapsed() / 250) % 2 == 0;
+        const bool known = state >= 0;
+        const bool pulseType = c.type == SinglePulse || c.type == DoublePulse;
+        const bool flashing  = c.type == SingleFlashing || c.type == DoubleFlashing;
+        const bool active = known && (pulseType ? pulsing : flashing ? phase : true);
+        const bool dbl = c.type == DoubleSteady || c.type == DoublePulse || c.type == DoubleFlashing;
+        const QColor blue(0x25, 0x63, 0xEB), red(0xDC, 0x26, 0x26);
+        auto dot = [&](const QPointF &at, const QColor &col, bool lit) {
+            QColor fill = col;
+            if (!lit)
+                fill.setAlphaF(0.18);          // a dark pin still shows its colour faintly
+            p.setPen(QPen(lit ? Ui::themed(QColor(Qt::white)) : kBorder, 2));
+            p.setBrush(fill);
+            p.drawEllipse(at, 7, 7);
+        };
+        if (dbl)
+        {
+            dot(centre + QPointF(-10, 0), blue, active && state == 1);      // pin A: high for straight (1)
+            dot(centre + QPointF(10, 0), red, active && state == 0);        // pin B: high for curved (0)
+        }
+        else
+        {
+            const bool on = c.type == SinglePulse ? active : active && state == 1;   // single pulse: any command pulses
+            dot(centre, blue, on);
+        }
     }
     else
     {

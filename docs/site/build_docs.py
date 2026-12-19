@@ -133,6 +133,7 @@ def main():
         render(f, title, out)
         print(f, "->", Path(f).with_suffix(".html").name)
     copy_tree(DOCS / "images", out / "images", {".png", ".jpg", ".jpeg", ".gif", ".svg"})
+    copy_tree(DOCS / "gifs", out / "gifs", {".gif"})
     copy_tree(DOCS / "wiring", out / "wiring", {".png"})
     copy_tree(DOCS / "tutorial", out / "tutorial", {".json"})
 

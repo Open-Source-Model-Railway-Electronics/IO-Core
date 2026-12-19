@@ -2862,6 +2862,40 @@ private slots:
         QVERIFY(!renumberLearned(dcc));                            // already sequential: nothing to change
     }
 
+    // Every decoder example has a DCC input for every output (input k drives output k, DCC k) and the board setting
+    // "teach the DCC address": opened or imported as a whole it works at once.
+    void decoderExamplesHaveTheirInputs()
+    {
+        const char *const files[] = { "relay-decoder-16.json", "servo-decoder-16.json", "servo-decoder-8-unifrog.json",
+                                      "servo-decoder-5-electrofrog.json", "coil-decoder-8.json",
+                                      "coil-decoder-4-electrofrog.json", "coil-decoder-5-unifrog.json",
+                                      "mp1-decoder-8.json" };
+        for (const char *file : files)
+        {
+            const BoardConfig b = example(file);
+            QVERIFY2(b.board.learnAddress, file);
+            int outs = 0, ins = 0;
+            for (const OutputConfig &o : b.outputs) outs += o.type != OutputNotInUse;
+            for (int i = 0; i < NumInputs; ++i)
+            {
+                const InputConfig &in = b.inputs[i];
+                if (in.type == InputNotInUse) continue;
+                ++ins;
+                QVERIFY2(in.type == Latching && int(in.outputId) == i && int(in.address) == i + 1, file);
+            }
+            QVERIFY2(ins == outs, file);
+        }
+        {   // on the Power-Core the board setting must not switch the outputs off (the A6 current sense)
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("coil-decoder-8.json"));
+            sim.dccAccessory(3, 1);
+            QTRY_COMPARE(int(sim.output(2).state), 1);
+            sim.dccAccessory(3, 0);
+            QTRY_COMPARE(int(sim.output(2).state), 0);
+        }
+    }
+
     void examplesWork()
     {
         {   // light signal: a turnout command gives red / green (custom values), DCC extended any aspect

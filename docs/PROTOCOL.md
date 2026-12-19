@@ -438,7 +438,7 @@ type   : 0 = Arduino Nano (also the Core Power Shield), 1 = DCCnext, 2 = IO-Core
          (firmware config.h boardTypes; board files: "nano", "dccnext", "iocore-basic", "power-core")
          bit4 (0x10) = Roco / Z21 address offset (firmware BOARD_OFFSET): the address received from the track
          plus 4 is the address of the inputs (nothing outside 1-4094); not applied to board link frames
-         bit7 (0x80) = learn the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
+         bit7 (0x80) = teach the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
          then the next accessory command is the first address of the toggle / absolute inputs that have one
          (consecutive, input order); the other bits are the board type
 flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23)

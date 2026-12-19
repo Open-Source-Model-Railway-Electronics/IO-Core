@@ -95,7 +95,7 @@ Try it: [Lesson 10](Tutorial.md#lesson-10-two-boards-the-board-link).
 ## Board settings and limits
 
 The board settings cover the wait time per step, action interlocking, the blink rate of block signals, D0 and D1 as
-normal pins, learning the DCC addresses with the CONFIG button, and an address offset for Roco and Z21. A board has
+normal pins, teaching the DCC addresses with the CONFIG button, and an address offset for Roco and Z21. A board has
 16 outputs, 16 inputs and up to 16 steps per action.
 
 Read more: [Manual, Board settings](Manual.md#board-settings) and [Limits](Manual.md#7-limits).

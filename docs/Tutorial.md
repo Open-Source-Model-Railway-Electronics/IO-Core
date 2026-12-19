@@ -41,10 +41,12 @@ output means: this input drives that output.
 
 ### Try the program without a board
 
-1. Start the program and choose **File → Open example…**. The window opens in the folder with the examples.
+1. Start the program and choose **File → Open example…**. The window opens in the folder with the examples (`Documents\IOcore\examples`).
    Open any file in it.
 2. Click **Simulate** at the top. The program now pretends to be the board.
 3. Click the little buttons on an input. The output next to it switches, just as it would on the real board.
+
+![Simulate: click the buttons on an input and the servo on the output moves](gifs/simulatorRun.gif)
 
 In Simulate you cannot change anything. Click **Configure** to change things again.
 
@@ -138,6 +140,8 @@ wires. The picture at the end of this lesson shows all the wires.
 6. Under **Controls**, choose **output 1**. A line now runs from input 1 to output 1.
    (A shortcut: drag output 1 onto an unused input.)
 
+![Drag a line from an output to an input to connect them](gifs/connectInputOutput.gif)
+
 That is the whole turnout. Click **Simulate** and press the **straight** and **curved** buttons on input 1. The
 output switches each time.
 
@@ -158,8 +162,8 @@ that. That is what you want for a throttle.
   for half a second.
 - Typed address 1 on your throttle, but the turnout answers on another address? Some command stations (Roco and
   Z21 in their factory mode) count addresses four higher. The board has a setting for that, and a second setting
-  that learns the addresses from your throttle. Both are in the Manual: see
-  [Board settings](Manual.md#board-settings) and [Learn the DCC address](Manual.md#learn-the-dcc-address).
+  that is taught the addresses from your throttle. Both are in the Manual: see
+  [Board settings](Manual.md#board-settings) and [Teach the DCC address](Manual.md#teach-the-dcc-address).
 
 **The finished wiring.** The picture shows the real board with every wire of the file. Click it to enlarge.
 
@@ -467,10 +471,28 @@ Here you build the action *All turnouts straight* of `lesson-06-actions` (input 
    - step 1: *Turnout 1 → straight*, wait 1 s
    - step 2: *Turnout 2 → straight*, wait 1 s
    - step 3: *Turnout 3 → straight*
+
+   Every line you draw from the input to an output adds one step to the list:
+
+   ![Draw a line from an input to each output: every line is one step of the action](gifs/settingActions.gif)
 3. Set the **value** of every step. It is curved or straight for a turnout, an angle for a servo, an aspect for a
    signal, a level for PWM or a track number for sound.
 4. Set the **wait time**. Without *Own wait time per action step* (in Board settings), every step waits the board's
    fixed time of 0.3 s. With it, every step has its own time. In this example it is on.
+
+   ![Give each step of the action its own value and wait time](gifs/settingAction2.gif)
+
+### Run an action
+
+Click **Simulate** and press **start** on the input. The steps run one after another, with the wait time between
+them. The line of the step that runs lights up.
+
+![An action in Simulate: four servos move one after another](gifs/runningAction.gif)
+
+An action works the same way with lamps or relays. In this one, the second action sets four outputs one after
+another, with a pause between them:
+
+![An action in Simulate that switches four outputs one after another](gifs/runningAction2.gif)
 
 ### The rules of an action
 

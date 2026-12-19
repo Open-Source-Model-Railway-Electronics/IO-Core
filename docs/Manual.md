@@ -63,8 +63,10 @@ IOcore runs on Windows. You need one file:
    `Documents\IOcore\Hardware`, with an *IOcore PCB files* shortcut in the Start menu.
 4. Start **IOcore** from the Start menu.
 
-Your own files go to `Documents\IOcore`: board files in `boards`, and sounds for the simulator in `sounds`. To
-update, run the new setup. It replaces the program and leaves your own files alone.
+Your own files go to `Documents\IOcore`: board files in `boards`, and sounds for the simulator in `sounds`. The
+ready-made examples are in `Documents\IOcore\examples`. The program puts them there at the first start of each
+version, and replaces the files with the same name. Save your own changes under another name. To update, run the new
+setup. It replaces the program and leaves your own files alone.
 
 ## Connect a board
 
@@ -126,6 +128,12 @@ The **(i)** buttons everywhere in the program explain the thing next to them.
 
 **Tip:** try your setup in Simulate first. When it works, write it to the board and check it in Live test.
 
+**What an output shows in Simulate and Live test.** A servo shows a dial with its angle and a lamp shows a dot. An
+output with two pins (double steady, double pulse, double flashing) shows **two dots**, one for each pin: pin A
+(blue, *straight*) and pin B (red, *curved*). A lit dot means that pin is on. With a **pulse** output the dot
+lights for the length of the pulse only (at least a quarter of a second, so you can see it), and the dot tells you
+which coil gets the pulse. A single pulse output has one dot that lights on every command.
+
 ## Beginner, Advanced, Expert
 
 **View → Beginner / Advanced / Expert** decides how much the program shows you. Can't find something? Choose a
@@ -143,7 +151,8 @@ higher level. Switching down never deletes settings.
 
 - **New board (offline)**: starts with an empty board, without a connected board.
 - **Open configuration / Save / Save as**: work with your board files.
-- **Open example**: opens the file window in the folder with the ready-made examples, such as a level crossing.
+- **Open example**: opens the file window in the folder with the ready-made examples, such as a level crossing
+  (`Documents\IOcore\examples`).
   Open one and look at how it is made. An example opens as a template, so **Save** asks for a new name.
 - **Export / Import**: **Export** saves the outputs, inputs or board settings in a file of their own. **Import** adds
   them from another file. See [Reusing parts](#reusing-parts-export-and-import).
@@ -220,11 +229,15 @@ Save a copy with **Save as**, remove everything else, and export that.
   file. So import the outputs first, on the numbers of the file (*Same numbers*, or free slots on an empty board).
   Import the inputs afterwards. If you import the inputs first and the outputs into free slots, the outputs get
   other numbers than the inputs point to.
-- **Board settings** also set the **board type** of the file (and options such as *learn the address*). The
+- **Board settings** also set the **board type** of the file (and options such as *teach the address*). The
   name of your board stays.
-- **Examples made for importing:** the decoder examples (relays, servos, coils, point motors) have outputs only.
-  Their inputs come from `dcc-inputs-8-sequential` or `dcc-inputs-16-sequential` (DCC 1–8 or 1–16, where input *k*
-  drives output *k*). The example `ladder-8-button-addon` has the 8 buttons of a Button Addon. See
+- **The import window remembers its folder.** It opens in the folder of your last import, the first time in the
+  examples folder. The sidebar has shortcuts to your `boards` and `examples` folders. So you can import two
+  examples one after the other without searching for the folder.
+- **Examples made for importing:** the decoder examples (relays, servos, coils, point motors) have a DCC input on
+  every output (input *k* drives output *k*, on DCC *k*) and the board setting *Teach the DCC address*. Tick all
+  three parts and you get a working decoder. The example `ladder-8-button-addon` has the 8 buttons of a Button
+  Addon, and `dcc-inputs-8-sequential` and `dcc-inputs-16-sequential` have DCC inputs for outputs of your own. See
   [Examples](examples.md).
 - **DCC addresses** are copied as they are. Two boards with the same addresses react to the same command. Change
   the addresses if that is not what you want.
@@ -250,8 +263,8 @@ Save a copy with **Save as**, remove everything else, and export that.
   time, while actions with only lights may run together. See [Interlocking](#interlocking).
 - **Block signals flash at**: sets how fast flashing block signals blink. 1 Hz is once a second.
 - **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
-- **Learn the DCC address with the config button** (Advanced level and up): see
-  [Learn the DCC address](#learn-the-dcc-address).
+- **Teach the DCC address with the config button** (Advanced level and up): see
+  [Teach the DCC address](#teach-the-dcc-address).
 - **Roco / Z21 address offset** (Advanced level and up): a Roco or Z21 command station in its factory addressing
   mode counts the accessory addresses 4 off. Tick this box and the board adds 4 to every address it receives. Then
   the address you type on your throttle is the address of the input. Another way is to set the Z21 to the RCN-213
@@ -445,23 +458,23 @@ The IOcore board has a **CONFIG** button. On a bare Nano you make this button yo
 
 The board stores the new positions at once. Connect the program later and it reads them back.
 
-### Learn the DCC address
+### Teach the DCC address
 
-A simple decoder, for example eight coil turnouts or servos with one address each, can learn its addresses from your
-command station. Switch this on in the board settings with **Learn the DCC address with the config button**. It is
+A simple decoder, for example eight coil turnouts or servos with one address each, can be taught its addresses by your
+command station. Switch this on in the board settings with **Teach the DCC address with the config button**. It is
 off by default. Leave it off when the board has actions on DCC addresses or other complex things.
 
 - Only the **toggle** and **absolute** inputs that have a DCC address take part. The board skips an input without a
   DCC address, an action, a sensor and a follow input. An input that starts without a DCC address stays without one.
-- The addresses are **consecutive, in input order**. The first input that takes part gets the address you learn, the
+- The addresses are **consecutive, in input order**. The first input that takes part gets the address you teach, the
   next one gets that address + 1, and so on. In the program you only type the first address. The others follow.
 - With this option on, an action cannot have a DCC address. A button still starts it.
 
-To learn an address:
+To teach an address:
 
 1. **Press the config button twice** (short presses, not in config mode). The LED flashes twice a second.
 2. Send any turnout command from your command station. That address becomes the first address. The LED blinks three
-   times. The learning command itself switches nothing.
+   times. The teaching command itself switches nothing.
 
 If there is no room (the last address would be above 4094) or nothing takes part, the LED goes off for a second and
 nothing changes. The board also goes back to normal after 30 seconds without a command, or when you press the button

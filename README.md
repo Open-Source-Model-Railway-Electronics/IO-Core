@@ -40,8 +40,11 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
    one file with everything in it: do not unzip anything, and ignore the *Source code* files.
 2. **Plug in** your IO-Core board or Arduino Nano with a USB cable.
 3. **Board → Flash firmware…** puts the IOcore firmware on it.
-4. **File → Open example…** and pick one, for example a level crossing. Do you want a decoder? **File → Import…** the outputs of a decoder example (servos, coils, relays) and then the `dcc-inputs-8-sequential` or `dcc-inputs-16-sequential` inputs.
+4. **File → Open example…** and pick one, for example a level crossing. Do you want a decoder? Open a decoder example (servos, coils, relays): it has a DCC address on every output already. Or **File → Import…** all three parts of it into your own board.
 5. Click **Simulate** and press the buttons on the inputs. Happy? **Connect** and **Write all**.
+
+   ![Simulate: press the buttons on an input and the output reacts](docs/gifs/simulatorRun.gif)
+
 6. Wire it up: [Examples](docs/examples.md) says which wiring diagrams an example needs.
 
 No board yet? Everything works offline and in the simulator.

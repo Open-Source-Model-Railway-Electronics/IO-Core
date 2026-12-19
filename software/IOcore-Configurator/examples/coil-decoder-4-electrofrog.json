@@ -8,7 +8,8 @@
     "timing": false,
     "interlock": "auto",
     "delay": 3,
-    "blockSignalBlinkHz": 1.0
+    "blockSignalBlinkHz": 1.0,
+    "learnAddress": true
   },
   "outputs": [
     {
@@ -306,35 +307,39 @@
   ],
   "inputs": [
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 1,
       "pin": null,
       "output": 0,
       "route": [],
+      "name": "Turnout 1 (DCC 1)",
       "index": 0
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 2,
       "pin": null,
-      "output": 0,
+      "output": 1,
       "route": [],
+      "name": "Turnout 2 (DCC 2)",
       "index": 1
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 3,
       "pin": null,
-      "output": 0,
+      "output": 2,
       "route": [],
+      "name": "Turnout 3 (DCC 3)",
       "index": 2
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 4,
       "pin": null,
-      "output": 0,
+      "output": 3,
       "route": [],
+      "name": "Turnout 4 (DCC 4)",
       "index": 3
     },
     {

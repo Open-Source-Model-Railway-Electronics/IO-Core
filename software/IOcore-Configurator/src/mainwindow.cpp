@@ -1368,10 +1368,11 @@ void MainWindow::testOutput(int index, int state)
 }
 
 // ── Files ───────────────────────────────────────────────────────────────────
+static QString pickBoardFile(QWidget *parent, const QString &title, const QString &rememberKey, const QString &first);
+
 void MainWindow::openFile()
 {
-    const QString path = QFileDialog::getOpenFileName(this, tr("Open configuration"), boardsDir(),
-                                                      tr("IOcore configuration (*.json)"));
+    const QString path = pickBoardFile(this, tr("Open configuration"), QString(), boardsDir());
     if (!path.isEmpty())
         loadFile(path);
 }
@@ -1438,7 +1439,37 @@ bool MainWindow::openExample(const QString &path)
     return true;
 }
 
+// The examples live in Documents\IOcore\examples, next to the boards folder, so the file dialogs of Open, Import and
+// Open example all start in a folder you know. They are copied there from the program folder at the first start of
+// each program version (a file with the same name is replaced: save your own version under another name).
 QString MainWindow::examplesDir()
+{
+    const QString def = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+                            .filePath(QStringLiteral("IOcore/examples"));
+    return QSettings().value(QStringLiteral("files/examplesDir"), def).toString();
+}
+
+void MainWindow::installExamples()
+{
+    const QString key = QStringLiteral("files/examplesVersion");
+    const QString version = QCoreApplication::applicationVersion();
+    QSettings s;
+    const QDir to(examplesDir());
+    if (s.value(key).toString() == version && to.exists())
+        return;
+    const QDir from(bundledExamplesDir());
+    QDir().mkpath(to.path());
+    bool all = true;
+    for (const QString &f : from.entryList({ QStringLiteral("*.json") }, QDir::Files))
+    {
+        QFile::remove(to.filePath(f));
+        all &= QFile::copy(from.filePath(f), to.filePath(f));
+    }
+    if (all)
+        s.setValue(key, version);
+}
+
+QString MainWindow::bundledExamplesDir()
 {
     const QString local = QCoreApplication::applicationDirPath() + QStringLiteral("/examples");
 #ifdef IOCORE_SOURCE_DIR
@@ -1458,11 +1489,41 @@ QString MainWindow::presetsDir()
     return local;
 }
 
+// The file dialog of Open and Import: it starts in the folder that was used last for this (or the given one) and has
+// the boards and the examples folder in its sidebar, so you can go from one to the other in one click.
+static QString pickBoardFile(QWidget *parent, const QString &title, const QString &rememberKey, const QString &first)
+{
+    QString start = first;
+    if (!rememberKey.isEmpty())
+    {
+        const QString last = QSettings().value(rememberKey).toString();
+        if (!last.isEmpty() && QFileInfo(last).isDir())
+            start = last;
+    }
+    QFileDialog d(parent, title, start, QCoreApplication::translate("MainWindow", "IOcore configuration (*.json)"));
+    d.setAcceptMode(QFileDialog::AcceptOpen);
+    d.setFileMode(QFileDialog::ExistingFile);
+    QList<QUrl> places;
+    for (const QString &dir : { MainWindow::boardsDir(), MainWindow::examplesDir(),
+                                QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+                                QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) })
+        if (QFileInfo(dir).isDir())
+            places << QUrl::fromLocalFile(dir);
+    d.setSidebarUrls(places);
+    if (d.exec() != QDialog::Accepted || d.selectedFiles().isEmpty())
+        return QString();
+    const QString path = d.selectedFiles().first();
+    if (!rememberKey.isEmpty())
+        QSettings().setValue(rememberKey, QFileInfo(path).absolutePath());
+    return path;
+}
+
 // File → Open example: the ordinary file dialog of the system, in the examples folder. The example opens like a
 // board file, but without a file name: Save asks for a new name, so the example itself stays as it is.
 void MainWindow::openExampleDialog()
 {
-    QFileDialog d(this, tr("Open example"), examplesDir(), tr("Board files (*.json)"));
+    QFileDialog d(this, tr("Open example"), QFileInfo(examplesDir()).isDir() ? examplesDir() : bundledExamplesDir(),
+                  tr("Board files (*.json)"));
     d.setObjectName(QStringLiteral("exampleDialog"));
     d.setAcceptMode(QFileDialog::AcceptOpen);
     d.setFileMode(QFileDialog::ExistingFile);
@@ -1552,8 +1613,9 @@ void MainWindow::exportDialog()
 
 void MainWindow::importDialog()
 {
-    const QString path = QFileDialog::getOpenFileName(this, tr("Import from a board file"), boardsDir(),
-                                                      tr("IOcore configuration (*.json)"));
+    // starts where the last import came from (a second import from the examples folder is then one click), the
+    // first time in the examples folder
+    const QString path = pickBoardFile(this, tr("Import from a board file"), QStringLiteral("files/importDir"), examplesDir());
     if (path.isEmpty())
         return;
     BoardConfig file;
@@ -2631,7 +2693,7 @@ void MainWindow::editBoardSettings()
     serialIo->setToolTip(tr("Without a PC, D0 and D1 are then normal pins, e.g. to pass a detector to the next "
                             "board. The board link is off."));
     form->addRow(QString(), serialIo);
-    auto *learn = new QCheckBox(tr("Learn the DCC address with the config button"));
+    auto *learn = new QCheckBox(tr("Teach the DCC address with the config button"));
     learn->setObjectName(QStringLiteral("learnAddress"));
     learn->setChecked(m_edit.board.learnAddress);
     learn->setToolTip(tr("For a simple decoder: press the config button twice, then send any turnout command from "
@@ -2688,7 +2750,7 @@ void MainWindow::editBoardSettings()
         const int routes = dropRouteAddresses(probe);
         if (routes > 0
             && QMessageBox::question(this, windowTitle(),
-                   tr("%n action(s) start on a DCC address. With learned addresses an action has no DCC address: "
+                   tr("%n action(s) start on a DCC address. With taught addresses an action has no DCC address: "
                       "remove it from them? (A button still starts the action.)", nullptr, routes))
                    != QMessageBox::Yes)
             b.learnAddress = false;

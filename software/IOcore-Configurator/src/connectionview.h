@@ -126,6 +126,7 @@ private:
     QVector<bool>   m_liveRaw;
     QVector<int>    m_liveFrog;           // frog relays reported by the board, -1 = unknown            // last report was a raw value (angle / aspect / PWM)
     QVector<qint64> m_liveFlashOut, m_liveFlashIn;
+    QVector<qint64> m_livePulseAt;       // when the last command reached an output: a coil pulse starts then
     QElapsedTimer   m_liveClock;
     QTimer         *m_liveAnim = nullptr;
     void    drawInputLive(QPainter &p, int i);

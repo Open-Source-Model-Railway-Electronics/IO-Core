@@ -8,7 +8,8 @@
     "timing": false,
     "interlock": "auto",
     "delay": 3,
-    "blockSignalBlinkHz": 1.0
+    "blockSignalBlinkHz": 1.0,
+    "learnAddress": true
   },
   "outputs": [
     {

@@ -56,6 +56,7 @@ int main(int argc, char *argv[])
     // The user's folders in Documents\IOcore, so they are there to find from the first start
     // (here and not in the installer: it runs as administrator, maybe as another user)
     QDir().mkpath(MainWindow::boardsDir());
+    MainWindow::installExamples();
     if (QSettings().value(QStringLiteral("sound/folder")).toString().isEmpty())
         QDir().mkpath(SoundPlayer::defaultFolder());
 

@@ -50,7 +50,7 @@ int analogRead(uint8_t pin)
     const int v = level[14 + (pin & 7)];
     // Power-Core: A6 is the current sense (a shunt to GND, no pull-up), so "nothing connected" is 0 A.
     // A test simulates a current with setAnalogValue(6, counts), 49 mA per count.
-    if ((pin & 7) == 6 && board.type == BOARD_POWER_CORE && v == 1023) return 0;
+    if ((pin & 7) == 6 && boardType() == BOARD_POWER_CORE && v == 1023) return 0;
     return v;
 }
 
