@@ -180,9 +180,9 @@ board, the motor driver board, the button ladder board.
 
 ## GIFs in the documents (`docs/gifs/`)
 
-Recorded with ScreenToGif; they go stale when the program changes, so retake them then. All of them were recorded
-with the **Dutch** program interface; the documents are English, so retake them with the English interface
-(same file names: nothing else has to change).
+Recorded with ScreenToGif; they go stale when the program changes, so retake them then. They show the **Dutch**
+program interface for now (fine for the moment); retake them with the English interface later, with the same file
+names, so nothing else has to change.
 
 | File | Used in |
 |---|---|
@@ -190,4 +190,3 @@ with the **Dutch** program interface; the documents are English, so retake them 
 | `connectInputOutput.gif` | Tutorial, lesson 1 |
 | `settingActions.gif`, `settingAction2.gif` | Tutorial, lesson 6 (make an action) |
 | `runningAction.gif`, `runningAction2.gif` | Tutorial, lesson 6 (run an action) |
-| `importing.gif` | not used: 2 MB and 32 s, and it shows the old two-step import |
