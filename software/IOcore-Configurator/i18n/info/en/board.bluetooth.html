@@ -1,7 +1,10 @@
 <h3>Bluetooth (HC-05)</h3>
 <p>With an <b>HC-05</b> Bluetooth module on the board you can configure it without a USB cable. The program sets the
 module up for you through the board (<i>Board &gt; Set up Bluetooth (HC-05)</i>, level Advanced or higher).
-Arduino <b>Nano</b> only: you need the config button to connect later.</p>
+You need the config button to connect later.</p>
+<p>On an <b>IO-Core Basic</b> or <b>Power-Core</b> the HC-05 simply goes into the <b>Bluetooth socket</b> (pin order EN, VCC,
+GND, TXD, RXD, STATE, like the common ZS-040 modules): no wiring. The wiring below is for a bare Arduino Nano or a
+Core Power Shield.</p>
 <p><b>Wiring</b> (HC-05 &rarr; Nano):</p>
 <ul>
 <li><b>VCC</b> &rarr; 5 V, <b>GND</b> &rarr; GND.</li>

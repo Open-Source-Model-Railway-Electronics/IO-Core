@@ -142,6 +142,12 @@ wires. The picture at the end of this lesson shows all the wires.
 
 ![Drag a line from an output to an input to connect them](gifs/connectInputOutput.gif)
 
+This is what the two settings panels look like now: output 1 on the left, input 1 on the right.
+
+| Output 1 | Input 1 |
+|---|---|
+| ![Output 1: double pulse on P1 and P2, switch time 200 ms](images/tutorial/step-1-output.png) | ![Input 1: absolute, DCC address 1, controls output 1](images/tutorial/step-1-input.png) |
+
 That is the whole turnout. Click **Simulate** and press the **straight** and **curved** buttons on input 1. The
 output switches each time.
 
@@ -208,6 +214,8 @@ The coil turnouts stay wired as in lesson 1.
 4. Click **Use this value**. The reading becomes the threshold. The board accepts the value plus or minus 10.
 5. Do the same for inputs 2 to 4, with buttons 2 to 4. It is the same pin, but another value.
 
+![Input 1 of lesson 2: toggle, DCC 1 and a button on P18 read at a value](images/tutorial/step-2-input.png)
+
 Always measure the value yourself. Resistors differ a little, so do not copy numbers from a drawing.
 
 ### One input, two triggers
@@ -269,6 +277,8 @@ The picture at the end of this lesson shows all the wires.
    button on a pin as well (lesson 2).
 6. Set up outputs 2 and 3 in the same way. Give output 3 a slow speed of 50 ms/°. That is how a heavy turnout
    looks.
+
+![A servo output: pin, end positions and speed](images/tutorial/step-3-servo.png)
 
 ### Good to know
 
@@ -362,6 +372,8 @@ The picture at the end of this lesson shows both kinds.
 3. Tick **Relays switch on LOW** if your module is one of the usual blue ones with an optocoupler. Those switch
    when their input is LOW. What the relays *mean* stays the same.
 
+![The frog relay choices: unifrog (one relay) and electrofrog (two relays)](images/outputs_explained_frogs.png)
+
 ### When does the relay switch?
 
 - **With a servo,** the unifrog relay switches exactly when the servo passes the middle of its travel.
@@ -418,6 +430,8 @@ position: a crane arm, or a gate that opens to any width.
 You do not need DCC extended to get other angles. Open an input and tick **Custom values**. Each of the two states
 (off and on) then sends its own angle, for example **off = 45°** and **on = 135°**.
 
+![Input 5 of lesson 5: Custom values, off = 45° and on = 135°](images/tutorial/step-5-angles.png)
+
 A button on a panel, a turnout button, or a DCC straight or curved command now moves the servo to those angles. The
 two values use two steps of the board's action memory. Custom values also work for a signal, PWM and sound.
 
@@ -427,6 +441,8 @@ A real semaphore arm falls on its stop and bounces a little. To get that:
 
 1. Switch to the **Expert** level.
 2. On output 4, tick **Bounces at position 0**. Position 0 is the *stop* position.
+
+![Output 4: Bounces at position 0, speed 15 ms/°](images/tutorial/step-5-bounce.png)
 
 When the arm reaches that position, it bounces back a few degrees and settles. A good start is a speed of about
 15 ms/°, a stop position of 90° (horizontal) and a clear position of 135°.
@@ -494,6 +510,8 @@ another, with a pause between them:
 
 ![An action in Simulate that switches four outputs one after another](gifs/runningAction2.gif)
 
+![The action Crane: out and back: three steps, each with its own value and wait time](images/tutorial/step-6-action.png)
+
 ### The rules of an action
 
 - **It starts** when you press a button (not when you let go), or on a DCC command. A DCC command can be *any*,
@@ -518,6 +536,8 @@ settings:
 | **Off** | both actions run |
 | **On** | the second action is ignored |
 | **Automatic** | actions with turnouts run one at a time; lights may run together |
+
+![Board settings: Own wait time per action step and Action interlocking](images/tutorial/step-6-interlock.png)
 
 For an action that repeats, use *Automatic* or *Off*.
 
@@ -591,6 +611,10 @@ A signal must not show green while the turnout is still moving. Make two actions
 | Straight ahead | DCC 10, *straight only* | 1. signal **red** (wait 0.5 s), 2. turnout **straight** (wait 1 s), 3. signal **green** |
 | Diverging | DCC 10, *curved only* | 1. signal **red** (wait 0.5 s), 2. turnout **curved** (wait 1 s), 3. signal **yellow** |
 
+![The 4-aspect signal output: pins A, B and D](images/tutorial/step-7-signal.png)
+
+![The aspect picker: choose per lamp on, off or flashing](images/route-aspect.png)
+
 A step for a signal uses the aspect as its **value**: 1, 2 or 8. Click the aspect picker and tick the lamps.
 
 Now the green or the red button on your throttle sets the whole route, in the right order.
@@ -657,6 +681,8 @@ These are in the file `lesson-08-signal-austria`:
 | 2 Main signal, head 2 | A green (the second one), C white | P4, P5 |
 | 3 Distant signal | A green, B yellow, C green (2), D yellow (2) | P6–P9 |
 
+![Output 1, head 1 of the main signal](images/tutorial/step-8-head.png)
+
 These are the same 4-aspect signal outputs as in lesson 7. The colours at the top of the screen are only for the
 screen. Set them to what you use.
 
@@ -676,6 +702,8 @@ show one aspect.
 
 Look at the **0** on head 2 in the other rows. An action must set **every output it owns**. If *Frei* did not
 switch head 2 off, the second green from *Frei mit 60* would stay on.
+
+![The action Frei (DCC 21): two steps, one for each head](images/tutorial/step-8-action.png)
 
 ### The distant signal
 
@@ -741,6 +769,8 @@ Open the file `lesson-09a-joystick-pan-tilt`.
 3. **Input 1:** function **Direct control**. Set *Read as* to **Analog – follow**, the pin to **P17**, **Follow:
    whole range** and the dead zone to **0**. It controls output 1.
 4. **Input 2:** the same, on **P18**. It controls output 2.
+
+![An analog input that follows the joystick](images/follow-input.png)
 
 A servo follows the same part of the way between its two positions, at its own speed. With the joystick in the
 middle, the servo stands in the middle of its two positions. To limit the range, bring the end positions closer
@@ -826,6 +856,8 @@ The sending board is `lesson-10a-sender`, an IO-Core Basic with the buttons of a
    Button 1 now sets turnouts 1 and 2 to straight, one after the other. Button 2 does the same with *curved*.
    Button 3 sets turnout 3.
 3. The wait time of a step is also the **time between the commands**. That is why the turnouts move one by one.
+
+![The sending board: the action of button 1 sends two commands through the board link](images/tutorial/step-10-sender.png)
 
 A **value** step works like DCC extended: a signal on the other board shows that aspect, and a servo goes to that
 angle. So the signal of lesson 8 can sit on a third board, and one action on the control board can set it.

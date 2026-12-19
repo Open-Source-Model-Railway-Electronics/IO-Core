@@ -1,8 +1,9 @@
-<h3>Config button (D2) and teaching servos with your throttle</h3>
+<h3>Config button and teaching servos with your throttle</h3>
 <p>Without a computer you can set the end positions of servos with the config button and your DCC throttle.</p>
-<p><b>Wiring:</b> a push button from <b>D2</b> to <b>GND</b>. D2 is also the DCC input: DCC changes its level all
-the time, a pressed button holds it low, and that is what the board looks for (1 ms low without a break). An LED
-with resistor on <b>D13</b> shows the mode (most Arduinos already have one).</p>
+<p><b>Wiring:</b> an IO-Core Basic and a Power-Core have the <b>CONFIG</b> button and the LED on the board. On a
+bare Nano you add a push button from <b>D2</b> to <b>GND</b>. D2 is also the DCC input: DCC changes its level all
+the time, a pressed button holds it low, and that is what the board looks for (1 ms low without a break). The LED
+on <b>D13</b> shows the mode (most Arduinos already have one).</p>
 <ol>
 <li>Hold the config button for <b>2 seconds</b>: the LED starts blinking. You are in config mode.</li>
 <li>Press it <b>briefly</b>: the next servo is selected and moves over, so you can see which one it is. Press again

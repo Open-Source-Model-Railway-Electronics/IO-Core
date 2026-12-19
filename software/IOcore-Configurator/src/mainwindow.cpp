@@ -214,8 +214,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     });
     connect(m_link, &DeviceLink::waitingForBoard, this, [this] {
         // no answer: its serial port may be closed (over Bluetooth connecting does not reset the board)
-        m_connChip->setText(tr("◌ Waiting for the board — press its config button briefly (Nano)…"));
-        statusBar()->showMessage(tr("Waiting for the board — press its config button briefly (Nano)…"), 30000);
+        m_connChip->setText(tr("◌ Waiting for the board — press its config button briefly…"));
+        statusBar()->showMessage(tr("Waiting for the board — press its config button briefly…"), 30000);
         updateConnState();
     });
     connect(m_link, &DeviceLink::progress, this, [this](int done, int total) {
@@ -1079,7 +1079,7 @@ void MainWindow::updateConnState()
         text = tr("● Connected: %1 (%2)").arg(m_dev.board.name.isEmpty() ? tr("board") : m_dev.board.name, m_link->portName()),
         name = QStringLiteral("chipOk");
     else if (m_link->isWaitingForBoard())
-        text = tr("◌ Waiting for the board — press its config button briefly (Nano)…"), name = QStringLiteral("chipWarn");
+        text = tr("◌ Waiting for the board — press its config button briefly…"), name = QStringLiteral("chipWarn");
     else if (m_link->isOpen())
         text = tr("◌ Connecting to %1…").arg(m_link->portName());
     else

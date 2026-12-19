@@ -12,167 +12,567 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 </style></head><body>
 <h1>IOcore serial protocol</h1>
-<p>Date: 2026-11-18 (updated) · Status: pre-release (v0). This document describes the current protocol, as implemented by the firmware (<code>software/IOcore</code>), the Qt GUI and the simulator (<code>software/IOcore-Configurator/src/simulateddevice.cpp</code>).</p>
-<p>After opening the port the GUI sends <code>HELLO</code>. A board that answers is an IOcore decoder and reports its capabilities. If a board does not answer at all, the GUI first waits up to 30 s for the board to announce itself (a short press on its config button, §3.1). If nothing comes, the GUI asks you to flash the IOcore firmware.</p>
+<p>Date: 2026-11-18 (updated) · Status: pre-release (v0). This document describes the current protocol, as implemented by
+the firmware (<code>software/IOcore</code>), the Qt GUI and the simulator (<code>software/IOcore-Configurator/src/simulateddevice.cpp</code>).</p>
+<p>After opening the port the GUI sends <code>HELLO</code>. A board that answers is an IOcore decoder and reports its
+capabilities. If a board does not answer at all, the GUI first waits up to 30 s for the board to announce itself
+(a short press on its config button, §3.1). If nothing comes, the GUI asks you to flash the IOcore firmware.</p>
 <h2>1. Framing</h2>
-<pre><code>&lt;command&gt; &lt;payload ...&gt; &lt;checksum&gt;
+<pre><code class="language-text">&lt;command&gt; &lt;payload ...&gt; &lt;checksum&gt;
 command  : high nibble = message group, low nibble = payload length (0..14)
            low nibble 0xF = extended length: payload[0] = length incl. itself (max 32)
-checksum : XOR of command and all payload bytes</code></pre>
-<table><thead><tr><th>Exception</th><th>Bytes</th><th>Remark</th></tr></thead><tbody>
-<tr><td><code>ACK</code></td><td><code>70</code></td><td>1 byte, no checksum</td></tr>
-<tr><td><code>NACK</code></td><td><code>71 &lt;reason&gt;</code></td><td>2 bytes, no checksum (1 = checksum, 2 = length, 3 = timeout)</td></tr>
-<tr><td>Host → device with length 0</td><td><code>&lt;cmd&gt;</code></td><td>Executed immediately and gets <b>no</b> checksum and no ACK (<code>REQ_VERSION</code>, <code>HELLO</code>)</td></tr>
-</tbody></table>
-<p>The protocol is binary with full 8-bit bytes. So there is no 7-bit limit as in LocoNet. The "bit 7 = state, bits 0–6 = id" layout is not used anywhere.</p>
-<p>Every complete frame with a valid checksum gets one <code>ACK</code> from <code>Transceiver::receive()</code> after it has been processed. A GET first gets the data reply and then that <code>ACK</code>.</p>
-<p><b>Timing and limits</b> (<code>src/Transceiver.cpp</code>):</p>
-<ul><li>
-<b>Byte timeout.</b> At most <b>5 ms</b> may pass between two bytes of one frame. After that the
- firmware answers with <code>NACK 3</code> and starts over. So send a frame in one go.
-</li><li>
-<b>Maximum length.</b> A payload is at most <b>32 bytes</b>; longer gives <code>NACK 2</code>.
-</li><li>
-<b>Start-up.</b> After a reset the firmware sends <b>nothing</b>: without the GUI the board is silent. After about
- 2.5 s the GUI asks for <code>REQ_VERSION</code> and then reports in with <code>HELLO</code> (within the serial window of 5 s, §3.1).
- If no <code>HELLO</code> arrives, the firmware stops Serial and D0/D1 become normal pins. Opening the port resets an
- Uno or Nano through DTR. The bootloader and <code>setup()</code> together take about 1–2 s.
-</li><li>
-<b>Index ≥ 16.</b> An <code>index</code> of 16 or higher is ignored, but the frame still gets an <code>ACK</code>. A GET
- then gives no data reply.
-</li><li>
-<b>Saving.</b> <code>SET_INPUT_DATA</code> and <code>SET_OUTPUT_DATA</code> go straight to EEPROM. A <code>SET_OUTPUT_DATA</code> executes the
- state once, even if it has not changed (this is how "Test state" works).
-</li></ul>
+checksum : XOR of command and all payload bytes
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Bytes</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACK</code></td>
+<td><code>70</code></td>
+<td>1 byte, no checksum</td>
+</tr>
+<tr>
+<td><code>NACK</code></td>
+<td><code>71 &lt;reason&gt;</code></td>
+<td>2 bytes, no checksum (1 = checksum, 2 = length, 3 = timeout)</td>
+</tr>
+<tr>
+<td>Host → device with length 0</td>
+<td><code>&lt;cmd&gt;</code></td>
+<td>Executed immediately and gets <strong>no</strong> checksum and no ACK (<code>REQ_VERSION</code>, <code>HELLO</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The protocol is binary with full 8-bit bytes. So there is no 7-bit limit as in LocoNet. The
+"bit 7 = state, bits 0–6 = id" layout is not used anywhere.</p>
+<p>Every complete frame with a valid checksum gets one <code>ACK</code> from <code>Transceiver::receive()</code> after it has been processed.
+A GET first gets the data reply and then that <code>ACK</code>.</p>
+<p><strong>Timing and limits</strong> (<code>src/Transceiver.cpp</code>):
+- <strong>Byte timeout.</strong> At most <strong>5 ms</strong> may pass between two bytes of one frame. After that the
+  firmware answers with <code>NACK 3</code> and starts over. So send a frame in one go.
+- <strong>Maximum length.</strong> A payload is at most <strong>32 bytes</strong>; longer gives <code>NACK 2</code>.
+- <strong>Start-up.</strong> After a reset the firmware sends <strong>nothing</strong>: without the GUI the board is silent. After about
+  2.5 s the GUI asks for <code>REQ_VERSION</code> and then reports in with <code>HELLO</code> (within the serial window of 5 s, §3.1).
+  If no <code>HELLO</code> arrives, the firmware stops Serial and D0/D1 become normal pins. Opening the port resets an
+  Uno or Nano through DTR. The bootloader and <code>setup()</code> together take about 1–2 s.
+- <strong>Index ≥ 16.</strong> An <code>index</code> of 16 or higher is ignored, but the frame still gets an <code>ACK</code>. A GET
+  then gives no data reply.
+- <strong>Saving.</strong> <code>SET_INPUT_DATA</code> and <code>SET_OUTPUT_DATA</code> go straight to EEPROM. A <code>SET_OUTPUT_DATA</code> executes the
+  state once, even if it has not changed (this is how "Test state" works).</p>
 <h2>2. Opcodes</h2>
-<table><thead><tr><th>Opcode</th><th>Direction</th><th>Payload</th></tr></thead><tbody>
-<tr><td><code>1E</code> SET_INPUT_DATA</td><td>↔</td><td><code>index addrH addrL pin type outputID b6 b7..b13</code> (14 B), see §2.2</td></tr>
-<tr><td><code>11</code> GET_INPUT_DATA</td><td>→</td><td><code>index</code> → reply <code>1E</code></td></tr>
-<tr><td><code>2E</code> SET_OUTPUT_DATA</td><td>↔</td><td><code>index pinA pinB pinC pinD relayA relayB relayC type state data[4]</code> (14 B), see §2.1</td></tr>
-<tr><td><code>21</code> GET_OUTPUT_DATA</td><td>→</td><td><code>index</code> → reply <code>2E</code></td></tr>
-<tr><td><code>50</code> REQ_VERSION</td><td>→</td><td>– → reply <code>5n</code> + version text (<code>src/version.h</code>, now <code>v0.0.0</code>)</td></tr>
-<tr><td><code>32</code> SET_INPUT_STATE</td><td>→</td><td><code>index direction</code> — acts as if a DCC command for the address of this input arrives (toggle, absolute, route); direction 2 = a press of the button of a toggle input (it switches over). For testing and simulation</td></tr>
-<tr><td><code>31</code> GET_INPUT_STATE</td><td>→</td><td><code>index</code> — <b>reserved</b>, only <code>ACK</code></td></tr>
-<tr><td><code>42</code> SET_OUTPUT_STATE</td><td>→</td><td><code>index state</code> — <b>reserved</b>, only <code>ACK</code></td></tr>
-<tr><td><code>33</code> DCC_EXT</td><td>→</td><td><code>addrH addrL value</code> — acts as if a DCC extended accessory packet (signal aspect) for that address arrives. Only direct inputs respond</td></tr>
-<tr><td><code>41</code> GET_OUTPUT_STATE</td><td>→</td><td><code>index</code> → reply <code>45</code> with the current state. Signals (type 10 and 15) answer <b>state 2 + the current aspect</b>, so the GUI shows them right after connecting; a servo answers its state + the current angle</td></tr>
-<tr><td>**<code>45</code> OUTPUT_EVENT**</td><td>←</td><td><code>output state value ms_lo ms_hi</code> — unsolicited, only after HELLO: every time an output switches (state 0/1, or 2 = raw value in <code>value</code>), with the lower 16 bits of <code>millis()</code>. While turning, a servo reports <b>every degree</b> (state 2, value = angle); an intermediate step is dropped if the serial buffer is full, the end position never is. A 4-aspect signal and a block signal report their aspect as state 2. <b>State 3</b> = frog relay switched, <code>value</code> bit0 relay A, bit1 relay B (electrofrog), bit2 relay C (unifrog); <code>GET_OUTPUT_STATE</code> sends this as a second message if the output has relays</td></tr>
-<tr><td><code>B1</code> CLEAR_OUTPUT</td><td>–</td><td>is in <code>messageParser.h</code>, but is not used</td></tr>
-<tr><td>**<code>90</code> HELLO**</td><td>→</td><td>– → reply <code>95</code></td></tr>
-<tr><td>**<code>82</code> GET_ROUTE**</td><td>→</td><td><code>route first</code> → reply <code>8F</code></td></tr>
-<tr><td>**<code>8F</code> SET_ROUTE**</td><td>↔</td><td><code>len route total first step[n]</code> (n ≤ 7)</td></tr>
-<tr><td>**<code>A2</code> SERVO_LIVE**</td><td>→</td><td><code>output angle</code></td></tr>
-<tr><td>**<code>C0</code> GET_BOARD**</td><td>→</td><td>– → reply <code>CF</code></td></tr>
-<tr><td>**<code>CF</code> SET_BOARD**</td><td>↔</td><td><code>len type flags delay name[0..16]</code>, see §9</td></tr>
-<tr><td>**<code>D1</code> GET_ANALOG**</td><td>→</td><td><code>channel</code> (0–7 = A0–A7) → reply <code>D3</code>, then the normal <code>ACK</code>. Live measurement for setting up analog inputs; the GUI asks for it about every 250 ms while an analog input is on screen. HELLO bit4</td></tr>
-<tr><td>**<code>D3</code> ANALOG_VALUE**</td><td>←</td><td><code>channel valueH valueL</code> — <code>analogRead()</code> of A0–A7, 0–1023. HELLO bit4</td></tr>
-<tr><td>**<code>E0</code> BT_SETUP**</td><td>→</td><td>– (no checksum, no ACK) → after ~0.3–2 s reply <code>E3</code>. Sets up an HC-05 in AT mode on D0/D1, see §11. HELLO bit5</td></tr>
-<tr><td>**<code>E3</code> BT_RESULT**</td><td>←</td><td><code>status baud name_ok</code> — status 0 = done, 1 = no HC-05 answered, 2 = <code>AT+UART</code> refused; baud = the rate the HC-05 answered at ÷ 2400 (0 = none); name_ok 1 = <code>AT+NAME</code> answered OK. HELLO bit5</td></tr>
-</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Opcode</th>
+<th>Direction</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1E</code> SET_INPUT_DATA</td>
+<td>↔</td>
+<td><code>index addrH addrL pin type outputID b6 b7..b13</code> (14 B), see §2.2</td>
+</tr>
+<tr>
+<td><code>11</code> GET_INPUT_DATA</td>
+<td>→</td>
+<td><code>index</code> → reply <code>1E</code></td>
+</tr>
+<tr>
+<td><code>2E</code> SET_OUTPUT_DATA</td>
+<td>↔</td>
+<td><code>index pinA pinB pinC pinD relayA relayB relayC type state data[4]</code> (14 B), see §2.1</td>
+</tr>
+<tr>
+<td><code>21</code> GET_OUTPUT_DATA</td>
+<td>→</td>
+<td><code>index</code> → reply <code>2E</code></td>
+</tr>
+<tr>
+<td><code>50</code> REQ_VERSION</td>
+<td>→</td>
+<td>– → reply <code>5n</code> + version text (<code>src/version.h</code>, now <code>v0.0.0</code>)</td>
+</tr>
+<tr>
+<td><code>32</code> SET_INPUT_STATE</td>
+<td>→</td>
+<td><code>index direction</code> — acts as if a DCC command for the address of this input arrives (toggle, absolute, route); direction 2 = a press of the button of a toggle input (it switches over). For testing and simulation</td>
+</tr>
+<tr>
+<td><code>31</code> GET_INPUT_STATE</td>
+<td>→</td>
+<td><code>index</code> — <strong>reserved</strong>, only <code>ACK</code></td>
+</tr>
+<tr>
+<td><code>42</code> SET_OUTPUT_STATE</td>
+<td>→</td>
+<td><code>index state</code> — <strong>reserved</strong>, only <code>ACK</code></td>
+</tr>
+<tr>
+<td><code>33</code> DCC_EXT</td>
+<td>→</td>
+<td><code>addrH addrL value</code> — acts as if a DCC extended accessory packet (signal aspect) for that address arrives. Only direct inputs respond</td>
+</tr>
+<tr>
+<td><code>41</code> GET_OUTPUT_STATE</td>
+<td>→</td>
+<td><code>index</code> → reply <code>45</code> with the current state. Signals (type 10 and 15) answer <strong>state 2 + the current aspect</strong>, so the GUI shows them right after connecting; a servo answers its state + the current angle</td>
+</tr>
+<tr>
+<td><strong><code>45</code> OUTPUT_EVENT</strong></td>
+<td>←</td>
+<td><code>output state value ms_lo ms_hi</code> — unsolicited, only after HELLO: every time an output switches (state 0/1, or 2 = raw value in <code>value</code>), with the lower 16 bits of <code>millis()</code>. While turning, a servo reports <strong>every degree</strong> (state 2, value = angle); an intermediate step is dropped if the serial buffer is full, the end position never is. A 4-aspect signal and a block signal report their aspect as state 2. <strong>State 3</strong> = frog relay switched, <code>value</code> bit0 relay A, bit1 relay B (electrofrog), bit2 relay C (unifrog); <code>GET_OUTPUT_STATE</code> sends this as a second message if the output has relays</td>
+</tr>
+<tr>
+<td><strong><code>B3</code> CURRENT_EVENT</strong></td>
+<td>←</td>
+<td><code>state valueH valueL</code> — unsolicited, only after HELLO, Power-Core only (over-current, §9). state 1 = all outputs off, on again after 5 s; 2 = off until a reset (three trips in a row); 0 = on again. <code>value</code> = the A6 reading at the trip (0.1 Ω shunt, 5 V reference: 49 mA per count)</td>
+</tr>
+<tr>
+<td><code>B1</code> CLEAR_OUTPUT</td>
+<td>–</td>
+<td>is in <code>messageParser.h</code>, but is not used</td>
+</tr>
+<tr>
+<td><strong><code>90</code> HELLO</strong></td>
+<td>→</td>
+<td>– → reply <code>95</code></td>
+</tr>
+<tr>
+<td><strong><code>82</code> GET_ROUTE</strong></td>
+<td>→</td>
+<td><code>route first</code> → reply <code>8F</code></td>
+</tr>
+<tr>
+<td><strong><code>8F</code> SET_ROUTE</strong></td>
+<td>↔</td>
+<td><code>len route total first step[n]</code> (n ≤ 7)</td>
+</tr>
+<tr>
+<td><strong><code>A2</code> SERVO_LIVE</strong></td>
+<td>→</td>
+<td><code>output angle</code></td>
+</tr>
+<tr>
+<td><strong><code>C0</code> GET_BOARD</strong></td>
+<td>→</td>
+<td>– → reply <code>CF</code></td>
+</tr>
+<tr>
+<td><strong><code>CF</code> SET_BOARD</strong></td>
+<td>↔</td>
+<td><code>len type flags delay name[0..16]</code>, see §9</td>
+</tr>
+<tr>
+<td><strong><code>D1</code> GET_ANALOG</strong></td>
+<td>→</td>
+<td><code>channel</code> (0–7 = A0–A7) → reply <code>D3</code>, then the normal <code>ACK</code>. Live measurement for setting up analog inputs; the GUI asks for it about every 250 ms while an analog input is on screen. HELLO bit4</td>
+</tr>
+<tr>
+<td><strong><code>D3</code> ANALOG_VALUE</strong></td>
+<td>←</td>
+<td><code>channel valueH valueL</code> — <code>analogRead()</code> of A0–A7, 0–1023. HELLO bit4</td>
+</tr>
+<tr>
+<td><strong><code>E0</code> BT_SETUP</strong></td>
+<td>→</td>
+<td>– (no checksum, no ACK) → after ~0.3–2 s reply <code>E3</code>. Sets up an HC-05 in AT mode on D0/D1, see §11. HELLO bit5</td>
+</tr>
+<tr>
+<td><strong><code>E3</code> BT_RESULT</strong></td>
+<td>←</td>
+<td><code>status baud name_ok</code> — status 0 = done, 1 = no HC-05 answered, 2 = <code>AT+UART</code> refused; baud = the rate the HC-05 answered at ÷ 2400 (0 = none); name_ok 1 = <code>AT+NAME</code> answered OK. HELLO bit5</td>
+</tr>
+</tbody>
+</table>
 <h3>2.1 Output fields (<code>Settings</code> in <code>output.h</code>, 10 bytes in EEPROM)</h3>
-<table><thead><tr><th>Field</th><th>Bits</th><th>Values</th></tr></thead><tbody>
-<tr><td><code>pinA</code>–<code>pinD</code>, <code>relayA</code>–<code>relayC</code></td><td>6</td><td>0–13 = D0–D13, 14–19 = A0–A5, <b>0x3F = not used</b> (0xFF becomes 0x3F)</td></tr>
-<tr><td><code>type</code></td><td>4</td><td>see the table below</td></tr>
-<tr><td><code>state</code></td><td>1</td><td>0 = curved / off, 1 = straight / on</td></tr>
-<tr><td><code>invertFrog</code></td><td>1</td><td>1 = relay pins A–C are driven inverted (relay modules that switch on LOW); the reported relay state (<code>OUTPUT_EVENT</code> state 3) stays logical</td></tr>
-<tr><td><code>data[4]</code></td><td>32</td><td>union; the meaning depends on the type</td></tr>
-</tbody></table>
-<p>Frog relays: <code>relayA</code> + <code>relayB</code> = <b>electrofrog</b> (A at straight, B at curved, both off first); <code>relayC</code> = <b>unifrog</b>. The GUI allows only one of the two.</p>
-<p>In <code>SET_OUTPUT_DATA</code> / <code>GET_OUTPUT_DATA</code> the <code>state</code> byte carries <code>state</code> in <b>bit0</b> and <code>invertFrog</code> in <b>bit1</b> (bits 2–7 are 0). Older firmware ignores bit1 and reads it back as 0.</p>
-<table><thead><tr><th><code>type</code></th><th>Name</th><th>Pins</th><th><code>data[4]</code></th></tr></thead><tbody>
-<tr><td>0</td><td>single steady</td><td>A</td><td>–</td></tr>
-<tr><td>1</td><td>single pulse</td><td>A (+ unifrog C)</td><td><code>uint32</code> LE switching time × 100 ms</td></tr>
-<tr><td>2</td><td>single flashing</td><td>A</td><td><code>uint32</code> LE half period × 10 ms</td></tr>
-<tr><td>3</td><td>double steady</td><td>A, B</td><td>–</td></tr>
-<tr><td>4</td><td>double pulse</td><td>A, B</td><td><code>uint32</code> LE pulse time × 10 ms</td></tr>
-<tr><td>5</td><td>double flashing</td><td>A, B</td><td><code>uint32</code> LE half period × 10 ms</td></tr>
-<tr><td>6</td><td>light effect</td><td>per effect</td><td><code>data[3]</code> = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A), 5 rotating beacon (A, PWM: a beam every 0.8 s, a blink on a non-PWM pin), 6 double flash (A, once a second), 7 police / ambulance (double flash on A, then on B). Swing: on time = `data[0] \</td><td>(data[1] &amp; 0x0F) &lt;&lt; 8<code>, pause = </code>data[1] &gt;&gt; 4 \</td><td>data[2] &lt;&lt; 4<code>, 12 bits each × 10 ms; other effects: </code>data[0..2]` unused (0)</td></tr>
-<tr><td>7</td><td>board link (TX)</td><td>A = D1 (fixed)</td><td><code>data[0]</code> = own address (0 = none), <code>data[1]</code> bit0 = extended; see §12</td></tr>
-<tr><td>8–9</td><td>free</td><td>–</td><td>not used (EEPROM layout 1 had fireplace, TL tube and welder here)</td></tr>
-<tr><td>10</td><td>4-aspect signal</td><td>A–D</td><td><code>data[0]</code> = aspect: bits 0–3 on, bits 4–7 flashing (set by DCC-ext or a route; the GUI leaves it as it is), <code>data[1]</code> = flashing frequency in 0.1 Hz, <code>data[2]</code>/<code>data[3]</code> unused (0)</td></tr>
-<tr><td>11</td><td>servo</td><td>A (+ relays)</td><td><code>data[0]</code> angle at state 0, <code>data[1]</code> angle at state 1, <code>data[2]</code> speed in ms/° (≥ 1), <code>data[3]</code>: bits 0–3 + 6–7 semaphore arm (below), bit 4 = bounce at the <code>data[0]</code> end, bit 5 = bounce at the <code>data[1]</code> end: arriving there the servo goes back 6°, 3° and 1° (64 ms each, with pauses), towards where it came from. Not after a raw angle (route / DCC extended)</td></tr>
-<tr><td>12</td><td>PWM</td><td>A (PWM)</td><td><code>data[0]</code> = brightness 0–255, <code>data[1]</code> = fade time in s for a full change 0→255 (0 = immediate, max. 255 s). The output takes one step towards the new brightness every <code>data[1] × 1000 / 255</code> ms (own values, route step, DCC-ext); at start-up it fades up from 0. <code>OUTPUT_EVENT</code> reports the target value immediately. <code>data[2]</code> = H-bridge pair: bit 7 on, bits 0–3 = the partner output; the output then only rises from 0 while the partner (also PWM) is at 0, so a motor never reverses while it runs. <code>data[3]</code> unused (0)</td></tr>
-<tr><td>13</td><td>not in use</td><td>–</td><td>–</td></tr>
-<tr><td>14</td><td>sound effect</td><td>A = always <b>1 (D1, TX)</b></td><td>– (no tracks of its own). The input chooses the track: own values (§4), a route step (raw) or DCC-ext plays its value as the track number (0 = stop). Without own values: state 1 = track 1, state 0 = stop</td></tr>
-<tr><td>15</td><td>block signal</td><td>A (B–D optional)</td><td><code>data[0]</code> = aspect when its own block is occupied, <code>data[1]</code> = aspect when the next block is occupied, <code>data[2]</code> = aspect when both are free (aspect = same format as type 10), <code>data[3]</code> = own block input (bits 0–3) + next block input (bits 4–7); next = own: no next block (below)</td></tr>
-</tbody></table>
-<p><b>Block signal (type 15).</b> The firmware chooses the aspect itself from two inputs, normally sensors (input type 4), every 50 ms (<code>blockSignals()</code> in <code>IOcore.ino</code>): <code>data[0]</code> if the own block input is occupied, otherwise <code>data[1]</code> if there is a next block and its input is occupied, otherwise <code>data[2]</code>. "Occupied" = the input is in use, has a pin and is pressed (LOW, or the analog condition holds); one input may serve several signals. The current aspect is only kept in RAM (no EEPROM writes) and reported as <code>OUTPUT_EVENT</code> state 2 when it changes; <code>GET_OUTPUT_STATE</code> answers state 2 + the current aspect. Flashing lamps flash at a fixed 1 Hz. Commands to it are ignored: inputs (toggle / absolute, own values), route steps and DCC-ext.</p>
-<table><thead><tr><th>Byte</th><th>Bits</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>data[3]</code></td><td>0–3</td><td>input index (0–15) of the own block detector</td></tr>
-<tr><td><code>data[3]</code></td><td>4–7</td><td>input index of the next block detector; the same as the own block = no next block</td></tr>
-</tbody></table>
-<p>Example: own block = input 3, next block = input 9, occupied = lamp D, red (<code>0x08</code>), next occupied = lamp B (<code>0x02</code>), free = lamp A (<code>0x01</code>): <code>data</code> = <code>08 02 01 93</code>. By convention red (stop) is always lamp D. Without a next block (own = 5): <code>data[3]</code> = <code>0x55</code>.</p>
-<p>Until 2026-11-16 this was a mode of the 4-aspect signal (type 10, <code>data[3]</code> bit7, with lamp numbers in <code>data[2]</code>/<code>data[3]</code>). That mode is removed: type 10 is a manual signal again, and the GUI loads such a signal from an old board file as a manual signal (<code>data[2]</code> = <code>data[3]</code> = 0).</p>
-<p>**Servo as semaphore arm (type 11, <code>data[3]</code> bit7).** The servo follows input <code>data[3] &amp; 0x0F</code>: occupied → state 0 (curved = arm at stop), free → state 1 (straight = clear); bit6 swaps them. It moves at its own speed through the normal state change (and reports it like any state change); checked every 50 ms.</p>
-<table><thead><tr><th><code>data[3]</code> bits</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>7</td><td>1 = follows a detector input</td></tr>
-<tr><td>6</td><td>1 = swapped: occupied = state 1 (straight)</td></tr>
-<tr><td>0–3</td><td>input index (0–15) of the detector</td></tr>
-</tbody></table>
-<p><b>Sound effect (type 14, HELLO bit4).</b> A DFPlayer Mini has its RX connected to the TX pin D1 of the Nano (through 1 kΩ). The firmware sends the DFPlayer frame (9600 baud, 10 bytes: <code>7E FF 06 12 00 00 track csH csL EF</code>: play <code>/MP3/&lt;track&gt;.mp3</code> by name, e.g. <code>/MP3/0001.mp3</code>; <code>16</code> instead of <code>12</code> = stop) only if <b>no PC</b> is connected: in a configuration session D1 is the USB line. Every time a track is started (or stopped), the output reports <code>OUTPUT_EVENT</code> with <b>state 2, value = track</b>, even if it could not play anything. Several sound outputs may share D1 (the GUI does not count that as a conflict); D1 together with another input or output is a conflict.</p>
-<p>PWM pins are D3, D5, D6, D9, D10 and D11. D9/D10 do no PWM as long as a servo output exists (Servo library, timer 1).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bits</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pinA</code>–<code>pinD</code>, <code>relayA</code>–<code>relayC</code></td>
+<td>6</td>
+<td>0–13 = D0–D13, 14–19 = A0–A5, <strong>0x3F = not used</strong> (0xFF becomes 0x3F)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>4</td>
+<td>see the table below</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>1</td>
+<td>0 = curved / off, 1 = straight / on</td>
+</tr>
+<tr>
+<td><code>invertFrog</code></td>
+<td>1</td>
+<td>1 = relay pins A–C are driven inverted (relay modules that switch on LOW); the reported relay state (<code>OUTPUT_EVENT</code> state 3) stays logical</td>
+</tr>
+<tr>
+<td><code>data[4]</code></td>
+<td>32</td>
+<td>union; the meaning depends on the type</td>
+</tr>
+</tbody>
+</table>
+<p>Frog relays: <code>relayA</code> + <code>relayB</code> = <strong>electrofrog</strong> (A at straight, B at curved, both off first);
+<code>relayC</code> = <strong>unifrog</strong>. The GUI allows only one of the two.</p>
+<p>In <code>SET_OUTPUT_DATA</code> / <code>GET_OUTPUT_DATA</code> the <code>state</code> byte carries <code>state</code> in <strong>bit0</strong> and <code>invertFrog</code> in <strong>bit1</strong>
+(bits 2–7 are 0). Older firmware ignores bit1 and reads it back as 0.</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>Name</th>
+<th>Pins</th>
+<th><code>data[4]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>single steady</td>
+<td>A</td>
+<td>–</td>
+</tr>
+<tr>
+<td>1</td>
+<td>single pulse</td>
+<td>A (+ unifrog C)</td>
+<td><code>uint32</code> LE switching time × 100 ms</td>
+</tr>
+<tr>
+<td>2</td>
+<td>single flashing</td>
+<td>A</td>
+<td><code>uint32</code> LE half period × 10 ms</td>
+</tr>
+<tr>
+<td>3</td>
+<td>double steady</td>
+<td>A, B</td>
+<td>–</td>
+</tr>
+<tr>
+<td>4</td>
+<td>double pulse</td>
+<td>A, B</td>
+<td><code>uint32</code> LE pulse time × 10 ms</td>
+</tr>
+<tr>
+<td>5</td>
+<td>double flashing</td>
+<td>A, B</td>
+<td><code>uint32</code> LE half period × 10 ms</td>
+</tr>
+<tr>
+<td>6</td>
+<td>light effect</td>
+<td>per effect</td>
+<td><code>data[3]</code> = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A), 5 rotating beacon (A, PWM: a beam every 0.8 s, a blink on a non-PWM pin), 6 double flash (A, once a second), 7 police / ambulance (double flash on A, then on B). Swing: on time = <code>data[0] \| (data[1] &amp; 0x0F) &lt;&lt; 8</code>, pause = <code>data[1] &gt;&gt; 4 \| data[2] &lt;&lt; 4</code>, 12 bits each × 10 ms; other effects: <code>data[0..2]</code> unused (0)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>board link (TX)</td>
+<td>A = D1 (fixed)</td>
+<td><code>data[0]</code> = own address (0 = none), <code>data[1]</code> bit0 = extended; see §12</td>
+</tr>
+<tr>
+<td>8–9</td>
+<td>free</td>
+<td>–</td>
+<td>not used (EEPROM layout 1 had fireplace, TL tube and welder here)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>4-aspect signal</td>
+<td>A–D</td>
+<td><code>data[0]</code> = aspect: bits 0–3 on, bits 4–7 flashing (set by DCC-ext or a route; the GUI leaves it as it is), <code>data[1]</code> = flashing frequency in 0.1 Hz, <code>data[2]</code>/<code>data[3]</code> unused (0)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>servo</td>
+<td>A (+ relays)</td>
+<td><code>data[0]</code> angle at state 0, <code>data[1]</code> angle at state 1, <code>data[2]</code> speed in ms/° (≥ 1), <code>data[3]</code>: bits 0–3 + 6–7 semaphore arm (below), bit 4 = bounce at the <code>data[0]</code> end, bit 5 = bounce at the <code>data[1]</code> end: arriving there the servo goes back 6°, 3° and 1° (64 ms each, with pauses), towards where it came from. Not after a raw angle (route / DCC extended)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>PWM</td>
+<td>A (PWM)</td>
+<td><code>data[0]</code> = brightness 0–255, <code>data[1]</code> = fade time in s for a full change 0→255 (0 = immediate, max. 255 s). The output takes one step towards the new brightness every <code>data[1] × 1000 / 255</code> ms (own values, route step, DCC-ext); at start-up it fades up from 0. <code>OUTPUT_EVENT</code> reports the target value immediately. <code>data[2]</code> = H-bridge pair: bit 7 on, bits 0–3 = the partner output; the output then only rises from 0 while the partner (also PWM) is at 0, so a motor never reverses while it runs. <code>data[3]</code> unused (0)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>not in use</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>14</td>
+<td>sound effect</td>
+<td>A = always <strong>1 (D1, TX)</strong></td>
+<td>– (no tracks of its own). The input chooses the track: own values (§4), a route step (raw) or DCC-ext plays its value as the track number (0 = stop). Without own values: state 1 = track 1, state 0 = stop</td>
+</tr>
+<tr>
+<td>15</td>
+<td>block signal</td>
+<td>A (B–D optional)</td>
+<td><code>data[0]</code> = aspect when its own block is occupied, <code>data[1]</code> = aspect when the next block is occupied, <code>data[2]</code> = aspect when both are free (aspect = same format as type 10), <code>data[3]</code> = own block input (bits 0–3) + next block input (bits 4–7); next = own: no next block (below)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Block signal (type 15).</strong> The firmware chooses the aspect itself from two inputs, normally sensors (input
+type 4), every 50 ms (<code>blockSignals()</code> in <code>IOcore.ino</code>): <code>data[0]</code> if the own block input is occupied,
+otherwise <code>data[1]</code> if there is a next block and its input is occupied, otherwise <code>data[2]</code>. "Occupied" =
+the input is in use, has a pin and is pressed (LOW, or the analog condition holds); one input may serve
+several signals. The current aspect is only kept in RAM (no EEPROM writes) and reported as <code>OUTPUT_EVENT</code>
+state 2 when it changes; <code>GET_OUTPUT_STATE</code> answers state 2 + the current aspect. Flashing lamps flash at a
+fixed 1 Hz. Commands to it are ignored: inputs (toggle / absolute, own values), route steps and DCC-ext.</p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data[3]</code></td>
+<td>0–3</td>
+<td>input index (0–15) of the own block detector</td>
+</tr>
+<tr>
+<td><code>data[3]</code></td>
+<td>4–7</td>
+<td>input index of the next block detector; the same as the own block = no next block</td>
+</tr>
+</tbody>
+</table>
+<p>Example: own block = input 3, next block = input 9, occupied = lamp D, red (<code>0x08</code>), next occupied = lamp B
+(<code>0x02</code>), free = lamp A (<code>0x01</code>): <code>data</code> = <code>08 02 01 93</code>. By convention red (stop) is always lamp D. Without a next block (own = 5): <code>data[3]</code> = <code>0x55</code>.</p>
+<p>Until 2026-11-16 this was a mode of the 4-aspect signal (type 10, <code>data[3]</code> bit7, with lamp numbers in
+<code>data[2]</code>/<code>data[3]</code>). That mode is removed: type 10 is a manual signal again, and the GUI loads such a signal
+from an old board file as a manual signal (<code>data[2]</code> = <code>data[3]</code> = 0).</p>
+<p><strong>Servo as semaphore arm (type 11, <code>data[3]</code> bit7).</strong> The servo follows input <code>data[3] &amp; 0x0F</code>: occupied →
+state 0 (curved = arm at stop), free → state 1 (straight = clear); bit6 swaps them. It moves at its own speed
+through the normal state change (and reports it like any state change); checked every 50 ms.</p>
+<table>
+<thead>
+<tr>
+<th><code>data[3]</code> bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td>1 = follows a detector input</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1 = swapped: occupied = state 1 (straight)</td>
+</tr>
+<tr>
+<td>0–3</td>
+<td>input index (0–15) of the detector</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sound effect (type 14, HELLO bit4).</strong> A DFPlayer Mini has its RX connected to the TX pin D1 of the Nano
+(through 1 kΩ). The firmware sends the DFPlayer frame (9600 baud, 10 bytes: <code>7E FF 06 12 00 00 track csH csL EF</code>:
+play <code>/MP3/&lt;track&gt;.mp3</code> by name, e.g. <code>/MP3/0001.mp3</code>; <code>16</code> instead of <code>12</code> = stop) only if <strong>no PC</strong> is connected: in a configuration session D1 is the
+USB line. Every time a track is started (or stopped), the output reports <code>OUTPUT_EVENT</code> with <strong>state 2,
+value = track</strong>, even if it could not play anything. Several sound outputs may share D1 (the GUI does not count that as a
+conflict); D1 together with another input or output is a conflict.</p>
+<p>PWM pins are D3, D5, D6, D9, D10 and D11. D9/D10 do no PWM as long as a servo output exists
+(Servo library, timer 1).</p>
 <h3>2.2 Input fields (<code>InputSettings</code> in <code>input.h</code>, 12 bytes in EEPROM)</h3>
-<table><thead><tr><th>Field</th><th>Bits</th><th>Values</th></tr></thead><tbody>
-<tr><td><code>address</code></td><td>12</td><td>DCC accessory address 1–4094, <b>0xFFF = none</b></td></tr>
-<tr><td><code>pin</code></td><td>6</td><td>as for outputs; the firmware sets <code>INPUT_PULLUP</code> (button to GND). <b>Or an analog comparison</b>: <code>0x20 + 8 × mode + channel</code>, see below</td></tr>
-<tr><td><code>type</code></td><td>3</td><td>see below</td></tr>
-<tr><td><code>outputID</code></td><td>4</td><td>0–15: the output (direct)</td></tr>
-<tr><td><code>b6</code> (byte 6 of <code>1E</code>)</td><td>8</td><td><b>analog threshold / 4</b> for an analog <code>pin</code> code, <b>curve and dead zone × 2</b> for a follow input, otherwise 0xFF</td></tr>
-<tr><td><code>b7</code>–<code>b13</code></td><td>7 × 8</td><td>unused (0xFF)</td></tr>
-</tbody></table>
-<p>Routes are not part of <code>SET_INPUT_DATA</code>; they only travel through <code>GET_ROUTE</code> / <code>SET_ROUTE</code> (§4). <code>GET_INPUT_DATA</code> returns the same 14-byte layout.</p>
-<p><b>Analog inputs (HELLO bit4).</b> Instead of a pin number, <code>pin</code> then contains <code>0x20 | mode &lt;&lt; 3 | channel</code>: channel 0–7 = A0–A7 (the real pin is 14 + channel), mode 0 = <b>below</b> the threshold, 1 = <b>above</b> the threshold, 2 = <b>at</b> the threshold (one button of a resistor ladder). Mode 3 (so also <code>0x3F</code> = not used) is never analog. The threshold (0–1016, steps of 8) is in <code>b6</code> as <b>threshold / 4</b>: <code>SET_INPUT_DATA</code> takes it from there, <code>GET_INPUT_DATA</code> puts it back there (only for an analog input; otherwise <code>b6</code> is 0xFF). The firmware stores threshold / 8 (7 bits, <code>EEPROM.md</code>).</p>
-<table><thead><tr><th>Mode</th><th>Pressed when</th><th>Released again when</th></tr></thead><tbody>
-<tr><td>0 below</td><td>value &lt; threshold</td><td>value ≥ threshold + 20</td></tr>
-<tr><td>1 above</td><td>value &gt; threshold</td><td>value ≤ threshold − 20</td></tr>
-<tr><td>2 at</td><td>value − threshold between −10 and +10</td><td>outside that</td></tr>
-</tbody></table>
-<p><b>Follow inputs.</b> <code>pin</code> = <code>0x18 | channel</code> (A0–A7): every 50 ms the value goes, in proportion, to the output (<code>callbackFollow</code>): a PWM output takes 0–255 as its level (not stored), a servo goes to the same share between servoMin and servoMax at its speed, a board link sends the value on (<code>linkOutput</code>). Other output types ignore it. The stored 7-bit <code>level</code> (in <code>b6</code> as <code>level &lt;&lt; 1</code>) holds the curve in bits 0–1 (0 = whole range 0–1023, 1 = upper half 512–1023, 2 = lower half 511–0, 3 = distance from the middle) and a dead zone of <code>(level &gt;&gt; 2) × 8</code> counts (around the middle, or at 0 for the whole range). A value is sent when it moved 2 or more, or reached 0 or 255; the first sample after a (re)load always. DCC commands to a follow input are ignored; its <code>type</code> is LATCHING. (Mode 3 of the <code>0x20</code> code cannot be used: <code>0x3F</code> is "not used".)</p>
-<p>PWM: without a fade time a new level is written within 20 ms. Timer 2 runs at prescaler 256: D3 and D11 have PWM at 122 Hz; timer 0 (D5, D6, 976 Hz, <code>millis()</code> / <code>micros()</code> for DCC) and timer 1 (D9, D10, 490 Hz, the Servo library) are left alone.</p>
-<p>The firmware reads every 50 ms and counts a change only after two equal readings. "Pressed" works exactly like a button to GND (LOW): toggle switches when pressed, absolute follows (pressed = 0), all three route types start when pressed. The rules of the real pin apply to the channel (A7 = config button, A6 only on the Nano) and an analog code as an output gives <code>NACK 5</code>. Several analog inputs may share one channel (resistor ladder); a digital input or an output on that pin is a conflict.</p>
-<p>Input types:</p>
-<ul><li>
-0 toggle — switches when the button is pressed (falling edge); a DCC command sets it (direction 1 = on,
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bits</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>address</code></td>
+<td>12</td>
+<td>DCC accessory address 1–4094, <strong>0xFFF = none</strong></td>
+</tr>
+<tr>
+<td><code>pin</code></td>
+<td>6</td>
+<td>as for outputs; the firmware sets <code>INPUT_PULLUP</code> (button to GND). <strong>Or an analog comparison</strong>: <code>0x20 + 8 × mode + channel</code>, see below</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>3</td>
+<td>see below</td>
+</tr>
+<tr>
+<td><code>outputID</code></td>
+<td>4</td>
+<td>0–15: the output (direct)</td>
+</tr>
+<tr>
+<td><code>b6</code> (byte 6 of <code>1E</code>)</td>
+<td>8</td>
+<td><strong>analog threshold / 4</strong> for an analog <code>pin</code> code, <strong>curve and dead zone × 2</strong> for a follow input, otherwise 0xFF</td>
+</tr>
+<tr>
+<td><code>b7</code>–<code>b13</code></td>
+<td>7 × 8</td>
+<td>unused (0xFF)</td>
+</tr>
+</tbody>
+</table>
+<p>Routes are not part of <code>SET_INPUT_DATA</code>; they only travel through <code>GET_ROUTE</code> / <code>SET_ROUTE</code> (§4). <code>GET_INPUT_DATA</code>
+returns the same 14-byte layout.</p>
+<p><strong>Analog inputs (HELLO bit4).</strong> Instead of a pin number, <code>pin</code> then contains <code>0x20 | mode &lt;&lt; 3 | channel</code>:
+channel 0–7 = A0–A7 (the real pin is 14 + channel), mode 0 = <strong>below</strong> the threshold, 1 = <strong>above</strong> the threshold,
+2 = <strong>at</strong> the threshold (one button of a resistor ladder). Mode 3 (so also <code>0x3F</code> = not used) is never
+analog. The threshold (0–1016, steps of 8) is in <code>b6</code> as <strong>threshold / 4</strong>: <code>SET_INPUT_DATA</code> takes
+it from there, <code>GET_INPUT_DATA</code> puts it back there (only for an analog input; otherwise <code>b6</code> is 0xFF). The firmware stores threshold / 8 (7 bits, <code>EEPROM.md</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Pressed when</th>
+<th>Released again when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 below</td>
+<td>value &lt; threshold</td>
+<td>value ≥ threshold + 20</td>
+</tr>
+<tr>
+<td>1 above</td>
+<td>value &gt; threshold</td>
+<td>value ≤ threshold − 20</td>
+</tr>
+<tr>
+<td>2 at</td>
+<td>value − threshold between −10 and +10</td>
+<td>outside that</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Follow inputs.</strong> <code>pin</code> = <code>0x18 | channel</code> (A0–A7): every 50 ms the value goes, in proportion, to the output
+(<code>callbackFollow</code>): a PWM output takes 0–255 as its level (not stored), a servo goes to the same share between
+servoMin and servoMax at its speed, a board link sends the value on (<code>linkOutput</code>). Other output types ignore it.
+The stored 7-bit <code>level</code> (in <code>b6</code> as <code>level &lt;&lt; 1</code>) holds the curve in bits 0–1 (0 = whole range 0–1023,
+1 = upper half 512–1023, 2 = lower half 511–0, 3 = distance from the middle) and a dead zone of
+<code>(level &gt;&gt; 2) × 8</code> counts (around the middle, or at 0 for the whole range). A value is sent when it moved
+2 or more, or reached 0 or 255; the first sample after a (re)load always. DCC commands to a follow input are
+ignored; its <code>type</code> is LATCHING. (Mode 3 of the <code>0x20</code> code cannot be used: <code>0x3F</code> is "not used".)</p>
+<p>PWM: without a fade time a new level is written within 20 ms. Timer 2 runs at prescaler 256: D3 and D11 have
+PWM at 122 Hz; timer 0 (D5, D6, 976 Hz, <code>millis()</code> / <code>micros()</code> for DCC) and timer 1 (D9, D10, 490 Hz, the
+Servo library) are left alone.</p>
+<p>The firmware reads every 50 ms and counts a change only after two equal readings. "Pressed" works exactly
+like a button to GND (LOW): toggle switches when pressed, absolute follows (pressed = 0), all three
+route types start when pressed. The rules of the real pin apply to the channel
+(A7 = config button, A6 only on the Nano) and an analog code as an
+output gives <code>NACK 5</code>. Several analog inputs may share one channel (resistor ladder); a digital input or
+an output on that pin is a conflict.</p>
+<p>Input types:
+- 0 toggle — switches when the button is pressed (falling edge); a DCC command sets it (direction 1 = on,
   0 = off), so a button and DCC on one input stay in step;
-</li><li>
-1 absolute — follows the level (closed = 0) or the DCC direction;
-</li><li>
-2 route — starts when the button is pressed (falling edge) or on <b>every</b> DCC command for the address,
- direction 0 and 1;
-</li><li>
-3 not in use;
-</li><li>
-4 <b>sensor</b> — an occupancy detector or other sensor (digital pin or analog condition). It switches
- nothing itself and has no output, route or DCC address; it only provides its state (pressed = LOW =
- occupied) for block signals and servos used as semaphore arms (§2.1). Until 2026-11-16 type 4 was the recorder: the GUI loads
- a <code>&quot;recorder&quot;</code> input from an old file as 3; on a board an old recorder input now reads as a sensor (harmless,
- it switches nothing);
-</li><li>
-5 — reserved (was the recorder's feedback input, removed 2026-11-16); the firmware reads it as 3.
-</li><li>
-6 route <b>straight only</b> — starts when the button is pressed, or only on a DCC command
- 'straight' (direction 1) for the address;
-</li><li>
-7 route <b>curved only</b> — same, only on 'curved' (direction 0).
-</li></ul>
+- 1 absolute — follows the level (closed = 0) or the DCC direction;
+- 2 route — starts when the button is pressed (falling edge) or on <strong>every</strong> DCC command for the address,
+  direction 0 and 1;
+- 3 not in use;
+- 4 <strong>sensor</strong> — an occupancy detector or other sensor (digital pin or analog condition). It switches
+  nothing itself and has no output or route; it only provides its state (pressed = LOW =
+  occupied) for block signals and servos used as semaphore arms (§2.1). It may have a DCC address (and no
+  pin): a DCC command for it is only recorded as an event for a wait step (§4); it does not change the state. Until 2026-11-16 type 4 was the recorder: the GUI loads
+  a <code>"recorder"</code> input from an old file as 3; on a board an old recorder input now reads as a sensor (harmless,
+  it switches nothing);
+- 5 — reserved (was the recorder's feedback input, removed 2026-11-16); the firmware reads it as 3.</p>
+<ul>
+<li>6 route <strong>straight only</strong> — starts when the button is pressed, or only on a DCC command
+  'straight' (direction 1) for the address;</li>
+<li>7 route <strong>curved only</strong> — same, only on 'curved' (direction 0).</li>
+</ul>
 <p>With 6 and 7 two routes share one DCC address, for example a level crossing barrier: curved = closed, straight = open.</p>
-<p><b>Repeated DCC packets.</b> A command station sends a turnout command a few times. A toggle input and a route take the first one and ignore the same address for 500 ms afterwards (<code>DCC_LOCKOUT_MS</code>). An absolute input does not need this (same direction = same state). <code>SET_INPUT_STATE</code> (0x32) goes through the same code, so the lockout time applies there too.</p>
-<p><b>Start-up (firmware 2026-11-18).</b> The first sample of an input's pin is its starting level, not an edge. An <b>absolute</b> input applies that level once, exactly as an edge would (custom values included), but only when it differs from its output's stored state: a switch moved while the power was off is followed, without needless EEPROM writes. Toggle and route inputs do nothing at start-up. <code>SET_INPUT_DATA</code> starts an input again (the next sample is a new starting level), so a new configuration gets the same rule. An input on D0/D1 starts when those pins become I/O (<code>serialToIO()</code>).</p>
+<p><strong>Repeated DCC packets.</strong> A command station sends a turnout command a few times. A toggle input and
+a route take the first one and ignore the same address for 500 ms afterwards (<code>DCC_LOCKOUT_MS</code>). An absolute
+input does not need this (same direction = same state). <code>SET_INPUT_STATE</code> (0x32) goes through the same
+code, so the lockout time applies there too.</p>
+<p><strong>Start-up (firmware 2026-11-18).</strong> The first sample of an input's pin is its starting level, not an edge. An
+<strong>absolute</strong> input applies that level once, exactly as an edge would (custom values included), but only when it
+differs from its output's stored state: a switch moved while the power was off is followed, without needless
+EEPROM writes. Toggle and route inputs do nothing at start-up. <code>SET_INPUT_DATA</code> starts an input again (the
+next sample is a new starting level), so a new configuration gets the same rule. An input on D0/D1 starts when
+those pins become I/O (<code>serialToIO()</code>).</p>
 <h3>2.3 Presets (in the GUI)</h3>
-<p>Since 2026-11-13 the presets are no longer in the firmware (that saved 2.7 KB of flash). The GUI calculates a preset (<code>presetBoard()</code> in <code>gpioconfig.cpp</code>) and sends the result as normal <code>SET_OUTPUT_DATA</code> / <code>SET_INPUT_DATA</code> (saved live). So this also works offline and in the simulation.</p>
-<p>Pins start at D3 and skip <b>D13</b> (config LED): D3–D12, A0–A5. The inputs that are used become absolute, DCC address 1, 2, …, input <i>n</i> → output <i>n</i>; the rest become <i>not in use</i>.</p>
-<table><thead><tr><th>Preset</th><th>Set-up</th></tr></thead><tbody>
-<tr><td>0</td><td>16 servos</td></tr>
-<tr><td>1</td><td>8 servos + unifrog relay</td></tr>
-<tr><td>2</td><td>5 servos + electrofrog relay</td></tr>
-<tr><td>3</td><td>16 × single steady</td></tr>
-<tr><td>4</td><td>8 × double pulse</td></tr>
-<tr><td>5</td><td>5 × double pulse + unifrog relay</td></tr>
-<tr><td>6</td><td>4 × double pulse + electrofrog relay</td></tr>
-<tr><td>7</td><td>8 × double steady</td></tr>
-</tbody></table>
+<p>Since 2026-11-13 the presets are no longer in the firmware (that saved 2.7 KB of flash). The GUI calculates a
+preset (<code>presetBoard()</code> in <code>gpioconfig.cpp</code>) and sends the result as normal <code>SET_OUTPUT_DATA</code> /
+<code>SET_INPUT_DATA</code> (saved live). So this also works offline and in the simulation.</p>
+<p>Pins start at D3 and skip <strong>D13</strong> (config LED): D3–D12, A0–A5. The inputs that are used become
+absolute, DCC address 1, 2, …, input <em>n</em> → output <em>n</em>; the rest become <em>not in use</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Set-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>16 servos</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8 servos + unifrog relay</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5 servos + electrofrog relay</td>
+</tr>
+<tr>
+<td>3</td>
+<td>16 × single steady</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8 × double pulse</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5 × double pulse + unifrog relay</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 × double pulse + electrofrog relay</td>
+</tr>
+<tr>
+<td>7</td>
+<td>8 × double steady</td>
+</tr>
+</tbody>
+</table>
 <h2>3. HELLO — logging in and configuration session</h2>
-<pre><code>host   -&gt; 90
+<pre><code class="language-text">host   -&gt; 90
 device -&gt; 95 &lt;protocol&gt; &lt;max steps per route&gt; &lt;step pool lo&gt; &lt;step pool hi&gt; &lt;flags&gt;
 protocol: protocol number, currently 2
 flags  : bit0 = D0/D1 usable as I/O outside a config session
@@ -183,140 +583,170 @@ flags  : bit0 = D0/D1 usable as I/O outside a config session
          bit5 = Bluetooth: BT_SETUP (E0 / E3) and the announce after a short press on the
                 config button (GUI mode, section 3.1)
 step pool: number of route steps the board has room for with the current board settings
-           (timing on/off), all routes together</code></pre>
-<p>The GUI sends <code>HELLO</code> right after the boot message (version). That is about 1.5 s after the reset that opening the port causes through DTR. For boards without auto-reset it sends it after <code>REQ_VERSION</code>.</p>
-<p><b>What the decoder does (proposal, so that D0/D1 become usable):</b></p>
-<ol><li>
-After power-up or reset it waits <b>5 s</b> with Serial active and does <b>nothing</b> yet on D0/D1.
-</li><li>
-If a <code>HELLO</code> arrives within those 5 s, there is a <b>configuration session</b>: D0/D1 stay Serial until the
- next reset. Outputs and inputs on D0/D1 do nothing in that session.
-</li><li>
-If no <code>HELLO</code> arrives and the configuration uses D0/D1, it does <code>Serial.end()</code> and sets D0/D1 as normal I/O
- (<code>pinMode</code> according to the configuration). Otherwise Serial stays open (§3.1).
-</li><li>
-If you want to configure again later, you reset the board. The GUI does this itself when connecting (DTR).
- Without a reset (over Bluetooth, or a USB chip without DTR): press the config button briefly (§3.1).
-</li></ol>
-<p><b>Is using D0/D1 sensible at all?</b> It can be done, with three caveats:</p>
-<ul><li>
-On an Uno/Nano, D0/D1 are connected to the USB-serial chip through 1 kΩ. An output simply works. An input with
- a button to GND works too, because the button wins over the 1 kΩ.
-</li><li>
-A heavy load or a low-impedance circuit on <b>D0 (RX)</b> can disturb <b>uploading firmware</b>.
- Preferably use them for LEDs, or for relays through a transistor.
-</li><li>
-They do not work during a configuration session. A "Test state" on an output on D0/D1 then does nothing.
-</li><li>
-In the <b>simulator</b> (the firmware built for the PC, <code>IOCORE_HOST</code>, <code>serialPinsFree()</code> in <code>config.h</code>) D0/D1
- are always normal pins: the GUI does not talk to it over D0/D1.
-</li></ul>
-<p>The GUI lets you choose D0/D1 if the decoder reports bit0, and offline. It then shows a note (not an error). Without bit0 they are reserved and red.</p>
+           (timing on/off), all routes together
+</code></pre>
+<p>The GUI sends <code>HELLO</code> right after the boot message (version). That is about 1.5 s after the reset that opening
+the port causes through DTR. For boards without auto-reset it sends it after <code>REQ_VERSION</code>.</p>
+<p><strong>What the decoder does (proposal, so that D0/D1 become usable):</strong>
+1. After power-up or reset it waits <strong>5 s</strong> with Serial active and does <strong>nothing</strong> yet on D0/D1.
+2. If a <code>HELLO</code> arrives within those 5 s, there is a <strong>configuration session</strong>: D0/D1 stay Serial until the
+   next reset. Outputs and inputs on D0/D1 do nothing in that session.
+3. If no <code>HELLO</code> arrives and the configuration uses D0/D1, it does <code>Serial.end()</code> and sets D0/D1 as normal I/O
+   (<code>pinMode</code> according to the configuration). Otherwise Serial stays open (§3.1).
+4. If you want to configure again later, you reset the board. The GUI does this itself when connecting (DTR).
+   Without a reset (over Bluetooth, or a USB chip without DTR): press the config button briefly (§3.1).</p>
+<p><strong>Is using D0/D1 sensible at all?</strong> It can be done, with three caveats:
+- On an Uno/Nano, D0/D1 are connected to the USB-serial chip through 1 kΩ. An output simply works. An input with
+  a button to GND works too, because the button wins over the 1 kΩ.
+- A heavy load or a low-impedance circuit on <strong>D0 (RX)</strong> can disturb <strong>uploading firmware</strong>.
+  Preferably use them for LEDs, or for relays through a transistor.
+- They do not work during a configuration session. A "Test state" on an output on D0/D1 then does nothing.
+- In the <strong>simulator</strong> (the firmware built for the PC, <code>IOCORE_HOST</code>, <code>serialPinsFree()</code> in <code>config.h</code>) D0/D1
+  are always normal pins: the GUI does not talk to it over D0/D1.</p>
+<p>The GUI lets you choose D0/D1 if the decoder reports bit0, and offline. It then shows a note (not an error).
+Without bit0 they are reserved and red.</p>
 <h3>3.1 Serial window, GUI mode and the announce (HELLO bit5, firmware 2026-11-18)</h3>
-<p>The 5 s at start-up are the <b>serial window</b>: it runs from <code>serialWindowStart</code> (0 at start-up). Without <code>HELLO</code> in the window the firmware does <code>Serial.end()</code> and D0/D1 become I/O (<code>serialToIO()</code>; a sound effect output gets TX at 9600 baud for the DFPlayer) — <b>only when the configuration uses D0 or D1</b> (firmware 2026-11-18): an input pin, an output or frog relay pin, or a sound effect output (TX). Otherwise Serial stays open at 115200 for good, so a GUI can connect at any time (USB without a reset, Bluetooth) without a press on the config button. <code>serialCheck()</code> decides this every 50 ms after the window, outside a session: a configuration that starts using D0/D1 later (e.g. in the simulator) closes the port then. A session keeps the port open until the next reset, as before (the board does not notice the GUI going away); the next start-up decides again.</p>
-<p><b>GUI mode.</b> A <b>short press</b> on the config button (A7, Nano) <b>outside config mode</b>:</p>
-<ul><li>
-serial port closed (<code>serialIsIO</code>): <code>Serial.begin(115200)</code> again, D0/D1 are Serial (what is on them pauses, as in a
- session), and a new 5 s window starts (<code>serialWindowStart = millis()</code>);
-</li><li>
-serial port open, no session yet (start-up window): the window starts again;
-</li><li>
-always: the board sends the <b>announce</b>, the <code>HELLO</code> reply (<code>95 ...</code>) unasked. It does <b>not</b> start a session.
-</li></ul>
-<p>The GUI then sends <code>REQ_VERSION</code> and <code>HELLO</code> as usual; with <code>HELLO</code> the session starts and the port stays open. Without <code>HELLO</code> within 5 s, D0/D1 become I/O again (when the configuration uses them), exactly as after start-up.</p>
-<p><b>The GUI.</b> When it gets no answer to <code>REQ_VERSION</code> or <code>HELLO</code> while connecting, it does not give up: it shows <i>"Waiting for the board — press its config button briefly (Nano)…"</i> and listens for up to 30 s (<code>DeviceLink::announceWaitMs</code>) for the announce. Then it continues with <code>REQ_VERSION</code> and <code>HELLO</code>. After 30 s it shows the "No IOcore board answered" message. Disconnect cancels the wait. This is what you need over Bluetooth: opening a Bluetooth COM port does not reset the board, so after 5 s its serial port is closed (when the configuration uses D0/D1).</p>
+<p>The 5 s at start-up are the <strong>serial window</strong>: it runs from <code>serialWindowStart</code> (0 at start-up). Without
+<code>HELLO</code> in the window the firmware does <code>Serial.end()</code> and D0/D1 become I/O (<code>serialToIO()</code>; a sound effect output
+gets TX at 9600 baud for the DFPlayer) — <strong>only when the configuration uses D0 or D1</strong> (firmware 2026-11-18): an
+input pin, an output or frog relay pin, or a sound effect output (TX). Otherwise Serial stays open at 115200
+for good, so a GUI can connect at any time (USB without a reset, Bluetooth) without a press on the config button.
+<code>serialCheck()</code> decides this every 50 ms after the window, outside a session: a configuration that starts using
+D0/D1 later (e.g. in the simulator) closes the port then. A session keeps the port open until the next reset,
+as before (the board does not notice the GUI going away); the next start-up decides again.</p>
+<p><strong>GUI mode.</strong> A <strong>short press</strong> on the config button (A7, Nano) <strong>outside config mode</strong>:
+- serial port closed (<code>serialIsIO</code>): <code>Serial.begin(115200)</code> again, D0/D1 are Serial (what is on them pauses, as in a
+  session), and a new 5 s window starts (<code>serialWindowStart = millis()</code>);
+- serial port open, no session yet (start-up window): the window starts again;
+- always: the board sends the <strong>announce</strong>, the <code>HELLO</code> reply (<code>95 ...</code>) unasked. It does <strong>not</strong> start a session.</p>
+<p>The GUI then sends <code>REQ_VERSION</code> and <code>HELLO</code> as usual; with <code>HELLO</code> the session starts and the port stays open.
+Without <code>HELLO</code> within 5 s, D0/D1 become I/O again (when the configuration uses them), exactly as after start-up.</p>
+<p><strong>The GUI.</strong> When it gets no answer to <code>REQ_VERSION</code> or <code>HELLO</code> while connecting, it does not give up: it shows
+<em>"Waiting for the board — press its config button briefly (Nano)…"</em> and listens for up to 30 s
+(<code>DeviceLink::announceWaitMs</code>) for the announce. Then it continues with <code>REQ_VERSION</code> and <code>HELLO</code>. After 30 s it
+shows the "No IOcore board answered" message. Disconnect cancels the wait. This is what you need over Bluetooth:
+opening a Bluetooth COM port does not reset the board, so after 5 s its serial port is closed (when the
+configuration uses D0/D1).</p>
 <h2>4. Routes</h2>
 <h3>Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)</h3>
-<pre><code>byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 reserved (0)
-byte 1 : value   raw = 0: state 0 = curved, 1 = straight
+<pre><code class="language-text">byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 STEP_WAIT
+         (STEP_WAIT: bits 0-3 are an input id (0-15), bits 4-5 are 0)
+byte 1 : value   STEP_WAIT: the event, 0 = pin low / DCC curved, 1 = pin high / DCC straight, 2 = either
+                 raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
 byte 3 : bits 0-5 = wait time bits 8-13 | bits 6-7 reserved (0)
-byte 4 : extra   board link output: the target address 1-255 (0 = the output&#x27;s own address); otherwise 0
-wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before the next one</code></pre>
+byte 4 : extra   board link output: the target address 1-255 (0 = the output's own address); otherwise 0
+wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before the next one
+</code></pre>
 <p>Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → <code>1D C8 FF 3F 2A</code>.</p>
-<p><b>Repeating route.</b> <code>STEP_REPEAT</code> (0x40) on the <b>last</b> step: after that step and its wait the route starts again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops. A route never stops halfway. Without the flag a trigger while the route runs is ignored.</p>
-<p>A <b>board link</b> step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4, raw = 1 an extended frame with that value.</p>
-<ul><li>
-<b>The GUI chooses the value kind per output type.</b> Turnouts, lights and relays get curved/straight.
- A 4-aspect signal gets an aspect number. A servo gets curved/straight <b>or</b> an angle, and may
- occur several times in one route (intermediate positions). PWM gets a value.
-</li><li>
-<b>New steps</b> get a 0.3 s wait time.
-</li><li>
-<b>Timing off</b> (board setting, §9): on the wire a step stays 5 bytes, but the decoder stores
- only byte 0, 1 and 4 (3 B per step) and after each step waits the fixed <code>delay</code> from the board settings.
- When read back, byte 2 and 3 are 0. The GUI hides the wait time column. Timing on: 5 B per step.
-</li><li>
-<b>The decoder executes a step like this:</b>
-</li></ul>
-<pre><code>// raw == 0 -&gt; like a DCC command:   callbackInput( id, value, 0 )
+<p><strong>Wait for an input (<code>STEP_WAIT</code>, 0x80).</strong> The step sets no output: the route stops at it until input <em>id</em> has
+the event in byte 1, and then goes on with the next step at the next 50 ms tick (the wait time bytes and the
+extra byte are not used: 0). The event is a pin edge (<code>trigger.toggled()</code>: 0 = pressed / low, 1 = released / high)
+or an accessory command (DCC or <code>SET_INPUT_STATE</code>) for the DCC address of that input (direction 0 = curved,
+1 = straight, 2 = a press counts as 0). Events from before the step started waiting are cleared when it starts.
+The route counts as running while it waits (interlocking), and a trigger meanwhile is ignored like at any other
+moment. On the wire, in EEPROM (3 or 5 B per step) and in the pool a wait step is an ordinary step.</p>
+<p><strong>Repeating route.</strong> <code>STEP_REPEAT</code> (0x40) on the <strong>last</strong> step: after that step and its wait the route starts
+again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops.
+A route never stops halfway. Without the flag a trigger while the route runs is ignored.</p>
+<p>A <strong>board link</strong> step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4,
+raw = 1 an extended frame with that value.</p>
+<ul>
+<li><strong>The GUI chooses the value kind per output type.</strong> Turnouts, lights and relays get curved/straight.
+  A 4-aspect signal gets an aspect number. A servo gets curved/straight <strong>or</strong> an angle, and may
+  occur several times in one route (intermediate positions). PWM gets a value.</li>
+<li><strong>New steps</strong> get a 0.3 s wait time.</li>
+<li><strong>Timing off</strong> (board setting, §9): on the wire a step stays 5 bytes, but the decoder stores
+  only byte 0, 1 and 4 (3 B per step) and after each step waits the fixed <code>delay</code> from the board settings.
+  When read back, byte 2 and 3 are 0. The GUI hides the wait time column. Timing on: 5 B per step.</li>
+<li><strong>The decoder executes a step like this:</strong></li>
+</ul>
+<pre><code class="language-cpp">// raw == 0 -&gt; like a DCC command:   callbackInput( id, value, 0 )
 // raw == 1 -&gt; signal / PWM:         output[id].setVal( value )
 //             servo:                output[id].setPosition( value )   // new, moves to this angle
-// then wait &#x27;delay&#x27; x 100 ms before the next step</code></pre>
+// then wait 'delay' x 100 ms before the next step
+</code></pre>
 <h3>Own values of a toggle or absolute input (firmware 2026-11-14)</h3>
-<p>A direct input (toggle or absolute) may have exactly <b>2 steps</b> in <b>its own route slot</b> (same index, <code>GET/SET_ROUTE</code>), both with **bit 5 = <code>STEP_VALUES</code> (0x20)** in byte 0. Step 0 applies when the state of the input becomes 0 (off / curved), step 1 when it becomes 1 (on / straight). Each step works like a route step: <code>raw = 0</code> sets curved / straight, <code>raw = 1</code> sends an angle, aspect, PWM value or track. The output id of the step is used (the GUI puts the <code>outputID</code> of the input there); the wait time does not count.</p>
-<ul><li>
-This applies to the button, the analog condition and normal DCC accessory commands on the address of the input.
- DCC-extended still passes its value straight through.
-</li><li>
-Without those 2 marked steps (another number, or steps without 0x20),
- the input works as always: the state goes to the output.
-</li><li>
-For a direct input without own values the GUI sends an <b>empty route</b>, so that the slot is empty. The 2
- steps count towards the route pool. In the board file they are stored as <code>&quot;values&quot;: [ {value, raw}, {value, raw} ]</code>.
-</li></ul>
+<p>A direct input (toggle or absolute) may have exactly <strong>2 steps</strong> in <strong>its own route slot</strong> (same index, <code>GET/SET_ROUTE</code>),
+both with <strong>bit 5 = <code>STEP_VALUES</code> (0x20)</strong> in byte 0. Step 0 applies when the state of the input becomes 0 (off / curved),
+step 1 when it becomes 1 (on / straight). Each step works like a route step: <code>raw = 0</code> sets curved / straight,
+<code>raw = 1</code> sends an angle, aspect, PWM value or track. The output id of the step is used (the GUI puts the <code>outputID</code>
+of the input there); the wait time does not count.</p>
+<ul>
+<li>This applies to the button, the analog condition and normal DCC accessory commands on the address of the input.
+  DCC-extended still passes its value straight through.</li>
+<li>Without those 2 marked steps (another number, or steps without 0x20),
+  the input works as always: the state goes to the output.</li>
+<li>For a direct input without own values the GUI sends an <strong>empty route</strong>, so that the slot is empty. The 2
+  steps count towards the route pool. In the board file they are stored as <code>"values": [ {value, raw}, {value, raw} ]</code>.</li>
+</ul>
 <h3>Transfer in pieces of at most 5 steps</h3>
-<pre><code>GET_ROUTE  82 &lt;route&gt; &lt;first&gt;
-SET_ROUTE  8F &lt;len = 4 + 5n&gt; &lt;route&gt; &lt;total&gt; &lt;first&gt; &lt;step ...&gt;     (also the reply to GET_ROUTE)</code></pre>
-<ul><li>
-A route of 16 steps goes in three messages: 7 + 7 + 2. An empty route is one message with
- <code>total = 0</code>.
-</li><li>
-With <code>first = 0</code> the decoder starts the route again. It saves the route as soon as <code>total</code> steps
- have arrived.
-</li><li>
-Per input the GUI writes: <code>SET_INPUT_DATA</code>, then <code>SET_ROUTE</code>(s), and then reads back the input and route.
-</li></ul>
+<pre><code class="language-text">GET_ROUTE  82 &lt;route&gt; &lt;first&gt;
+SET_ROUTE  8F &lt;len = 4 + 5n&gt; &lt;route&gt; &lt;total&gt; &lt;first&gt; &lt;step ...&gt;     (also the reply to GET_ROUTE)
+</code></pre>
+<ul>
+<li>A route of 16 steps goes in three messages: 7 + 7 + 2. An empty route is one message with
+  <code>total = 0</code>.</li>
+<li>With <code>first = 0</code> the decoder starts the route again. It saves the route as soon as <code>total</code> steps
+  have arrived.</li>
+<li>Per input the GUI writes: <code>SET_INPUT_DATA</code>, then <code>SET_ROUTE</code>(s), and then reads back the input and route.</li>
+</ul>
 <h2>5. SERVO_LIVE</h2>
-<p><code>A2 &lt;output&gt; &lt;angle&gt;</code> moves the servo to <code>angle</code> immediately. <b>Nothing</b> is saved and the state machine does not change.</p>
-<ul><li>
-The GUI sends this while you drag a servo slider, if the <i>Live</i> checkbox is on. A fast
- series of slider values is merged into only the last one.
-</li><li>
-<b>Proposal for the decoder:</b> attach the servo, write the angle, and detach after about 1 s without a new
- <code>SERVO_LIVE</code>.
-</li></ul>
+<p><code>A2 &lt;output&gt; &lt;angle&gt;</code> moves the servo to <code>angle</code> immediately. <strong>Nothing</strong> is saved and the
+state machine does not change.
+- The GUI sends this while you drag a servo slider, if the <em>Live</em> checkbox is on. A fast
+  series of slider values is merged into only the last one.
+- <strong>Proposal for the decoder:</strong> attach the servo, write the angle, and detach after about 1 s without a new
+  <code>SERVO_LIVE</code>.</p>
 <h2>6. EEPROM budget</h2>
-<p>See **<code>EEPROM.md</code>**: the layout, what fits in 1024 B, and what can still be compressed. In short: an input is 4 B, the routes have a pool of 762 B to themselves, and with timing off 16 × 16 steps fit internally (512 B).</p>
+<p>See <strong><code>EEPROM.md</code></strong>: the layout, what fits in 1024 B, and what can still be compressed.
+In short: an input is 4 B, the routes have a pool of 762 B to themselves, and with
+timing off 16 × 16 steps fit internally (512 B).</p>
 <h2>7. DCCnext (ArCoMoRa)</h2>
-<table><thead><tr><th>Port</th><th>1–10</th><th>11–16</th><th>n/a</th></tr></thead><tbody>
-<tr><td>Arduino pin</td><td>D3–D12</td><td>A0–A5</td><td>D13, D0/D1 (USB), D2 (DCC)</td></tr>
-</tbody></table>
-<ul><li>
-PWM works on port 1, 3, 4 and 9 (D3, D5, D6, D11).
-</li><li>
-D9/D10 give no PWM as long as the Servo library is active (timer 1). That also applies to IOcore on a
- normal Nano.
-</li><li>
-Source: the <a href="https://www.arcomora.com/wp-content/uploads/2024/09/ArsigdecRocRailUK.pdf">DCCNext schematic</a>
- and the <a href="https://www.arcomora.com/wp-content/uploads/2021/08/Mardec7UK.pdf">Mardec 7 manual</a>.
- ArCoMoRa calls the schematic "not complete", so check it on your own board.
-</li><li>
-In the GUI you tick the <i>DCCnext board</i> checkbox. The pin choices then show "D3 · port 1", and D13 turns red.
-</li></ul>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>1–10</th>
+<th>11–16</th>
+<th>n/a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arduino pin</td>
+<td>D3–D12</td>
+<td>A0–A5</td>
+<td>D13, D0/D1 (USB), D2 (DCC)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>PWM works on port 1, 3, 4 and 9 (D3, D5, D6, D11).</li>
+<li>D9/D10 give no PWM as long as the Servo library is active (timer 1). That also applies to IOcore on a
+  normal Nano.</li>
+<li>Source: the <a href="https://www.arcomora.com/wp-content/uploads/2024/09/ArsigdecRocRailUK.pdf">DCCNext schematic</a>
+  and the <a href="https://www.arcomora.com/wp-content/uploads/2021/08/Mardec7UK.pdf">Mardec 7 manual</a>.
+  ArCoMoRa calls the schematic "not complete", so check it on your own board.</li>
+<li>In the GUI you tick the <em>DCCnext board</em> checkbox. The pin choices then show "D3 · port 1", and D13 turns red.</li>
+</ul>
 <h2>8. Decoder firmware</h2>
-<p>The details are in <code>EEPROM.md</code> and in the commits of <code>software/IOcore</code>. In short: HELLO with boot window, board settings (§9), route pool with dynamic allocation, per-step timing, interlocking, SERVO_LIVE and <code>setPosition()</code>, A6/A7 as analog input, and protecting pin 2.</p>
-<p><b>Pin 2 (DCC input), D13 (config LED) and A7 (config button)</b> must never be used as input or output. A <code>SET_INPUT_DATA</code> or <code>SET_OUTPUT_DATA</code> with pin 2 gets <code>NACK 5</code> (invalid pin) and is not saved. The same applies to D0/D1 as long as the decoder does not report bit0 in HELLO, and to A6/A7 as output or on a board other than the Nano.</p>
+<p>The details are in <code>EEPROM.md</code> and in the commits of <code>software/IOcore</code>. In short: HELLO with
+boot window, board settings (§9), route pool with dynamic allocation, per-step timing,
+interlocking, SERVO_LIVE and <code>setPosition()</code>, A6/A7 as analog input, and protecting pin 2.</p>
+<p><strong>Pin 2 (DCC input), D13 (config LED) and A7 (config button)</strong> must never be used as input or output. A <code>SET_INPUT_DATA</code> or <code>SET_OUTPUT_DATA</code> with
+pin 2 gets <code>NACK 5</code> (invalid pin) and is not saved. The same applies to D0/D1 as long as the
+decoder does not report bit0 in HELLO, and to A6/A7 as output or on a DCCnext.</p>
 <h2>9. Board settings and name</h2>
-<pre><code>host   -&gt; C0                                        (GET_BOARD, no payload)
+<pre><code class="language-text">host   -&gt; C0                                        (GET_BOARD, no payload)
 device -&gt; CF &lt;len&gt; &lt;type&gt; &lt;flags&gt; &lt;delay&gt; &lt;name ...&gt; (also SET_BOARD from host -&gt; ACK)
 len    : 4 + name length (name 0..16 ASCII bytes, no terminator)
-type   : 0 = Arduino Uno (no longer offered: the GUI reads it as a Nano), 1 = Arduino Nano, 2 = DCCnext,
-         3 = IOcore board
+type   : 0 = Arduino Nano (also the Core Power Shield), 1 = DCCnext, 2 = IO-Core Basic, 3 = Power-Core
+         (firmware config.h boardTypes; board files: &quot;nano&quot;, &quot;dccnext&quot;, &quot;iocore-basic&quot;, &quot;power-core&quot;)
          bit4 (0x10) = Roco / Z21 address offset (firmware BOARD_OFFSET): the address received from the track
          plus 4 is the address of the inputs (nothing outside 1-4094); not applied to board link frames
-         bit7 (0x80) = learn the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
+         bit7 (0x80) = teach the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
          then the next accessory command is the first address of the toggle / absolute inputs that have one
          (consecutive, input order); the other bits are the board type
 flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23)
@@ -326,97 +756,150 @@ flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off 
                                       2 = auto (routes that move a turnout run one at a time,
                                                 other routes run in parallel)  &lt;- default
          bit4-7 = block signal blink rate x 0.25 Hz (1-15 = 0.25-3.75 Hz), 0 = 1 Hz (default)
-delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3 = 0.3 s)</code></pre>
-<ul><li>
-<b>Name.</b> The name identifies the board. The GUI keeps a file <code>&lt;name&gt;.json</code> per board (names
- of inputs and outputs plus all settings). When connecting it reads <code>HELLO</code>, then <code>GET_BOARD</code>, loads
- <code>&lt;name&gt;.json</code> if it exists, and then reads <b>everything</b> from the board. What the board says wins; the
- names come from the file. A new board has an empty name; the GUI then asks for one.
-</li><li>
-<b>Type.</b> Determines which pins exist. On the Nano, A6/A7 (pin index 20/21) are analog-only
- inputs without pull-up: the firmware reads them with <code>analogRead() &lt; 512</code> as "pressed", and the button
- needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware only uses it
- to check pins. Type 0 (Uno) is no longer offered: the GUI shows it as a Nano and the firmware applies the
- Nano's pin rules to it.
-</li><li>
-<b>Recorder.</b> Removed on 2026-11-16 (it needed an external I2C EEPROM on A4/A5, ±4.6 KB flash and ±250 B RAM).
- A4/A5 are always normal pins.
-</li><li>
-<b>Switching timing on/off.</b> The decoder converts the stored routes (3 ↔ 5 B per step). If it does not fit
- (timing on with too many steps), the answer is <code>NACK 4</code> and the old setting stays.
-</li><li>
-<b>Interlocking.</b> A route that is refused by interlocking is ignored (not put in a
- queue): this protects against a wrong button press. "Moving a turnout" = the route
- contains an output of type servo, single pulse or double pulse.
-</li><li>
-<b>NACK reasons:</b> 1 checksum, 2 too long, 3 timeout, 4 full (pool or route), 5 invalid pin.
-</li></ul>
+delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3 = 0.3 s)
+</code></pre>
+<ul>
+<li><strong>Name.</strong> The name identifies the board. The GUI keeps a file <code>&lt;name&gt;.json</code> per board (names
+  of inputs and outputs plus all settings). When connecting it reads <code>HELLO</code>, then <code>GET_BOARD</code>, loads
+  <code>&lt;name&gt;.json</code> if it exists, and then reads <strong>everything</strong> from the board. What the board says wins; the
+  names come from the file. A new board has an empty name; the GUI then asks for one.</li>
+<li><strong>Type.</strong> Determines which pins exist. On the Nano, A6/A7 (pin index 20/21) are analog-only
+  inputs without pull-up: the firmware reads them with <code>analogRead() &lt; 512</code> as "pressed", and the button
+  needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware uses it
+  to check pins (A6/A7 are refused on a DCCnext) and, on a Power-Core, for the over-current guard (below). The GUI also checks what the board can do: on a Power-Core,
+  P1–P16 are outputs only, P17 (A6) senses the over-current and P18 (A7) takes buttons only; it has no servos, sound,
+  light effects or block signals. An unknown type is read as a Nano.</li>
+<li><strong>Over-current (Power-Core).</strong> A6 reads the current of all 16 outputs together (0.1 Ω shunt, 100 Ω / 10 µF
+  filter; 49 mA per count). Every millisecond: above <strong>3.5 A</strong> all outputs go off at once, above <strong>3 A</strong> after
+  <strong>75 ms</strong>. They come back after <strong>5 s</strong>: steady outputs and frog relays get their stored state again, blinking,
+  PWM, signals and light effects carry on by themselves, and a coil pulse is not repeated (a pulse during the off
+  time is lost). <strong>Three trips in a row</strong> (each within 1 s of switching on again): off until a reset. D13 flickers
+  while the outputs are off, and the GUI gets <code>CURRENT_EVENT</code>. The values are constants in <code>config.h</code>
+  (<code>CURRENT_*</code>). On the other board types A6 is a normal input.</li>
+<li><strong>Recorder.</strong> Removed on 2026-11-16 (it needed an external I2C EEPROM on A4/A5, ±4.6 KB flash and ±250 B RAM).
+  A4/A5 are always normal pins.</li>
+<li><strong>Switching timing on/off.</strong> The decoder converts the stored routes (3 ↔ 5 B per step). If it does not fit
+  (timing on with too many steps), the answer is <code>NACK 4</code> and the old setting stays.</li>
+<li><strong>Interlocking.</strong> A route that is refused by interlocking is ignored (not put in a
+  queue): this protects against a wrong button press. "Moving a turnout" = the route
+  contains an output of type servo, single pulse or double pulse.</li>
+<li><strong>NACK reasons:</strong> 1 checksum, 2 too long, 3 timeout, 4 full (pool or route), 5 invalid pin.</li>
+</ul>
 <h3>9.1 How the firmware does it (2026-11-12, deviations and choices)</h3>
-<ul><li>
-<b>Default values</b> new board: Nano, timing <b>off</b>, interlocking auto, delay 0.3 s.
- A board without the magic <code>&#x27;G&#x27;</code>, <code>&#x27;2&#x27;</code> (<code>EEPROM.md</code>) gets these values.
-</li><li>
-<b>SET_ROUTE writes immediately.</b> <code>first = 0</code> makes the route its new length at once (the routes behind it
- shift up, <code>NACK 4</code> if it does not fit); every following piece is written directly. An interrupted
- transfer therefore leaves a half-written route behind. The GUI always reads the route back afterwards.
-</li><li>
-<b>Switching timing on</b> gives every existing step the board delay as wait time. The first step starts immediately. Wait times run down on the 50 ms tick of the inputs.
-</li><li>
-<b>Interlocking:</b> a route counts as running until the wait time after the last step has passed.
-</li><li>
-<b>Still open:</b> <code>setPosition()</code>/<code>SERVO_LIVE</code> do not switch the unifrog relay; <code>SET_OUTPUT_DATA</code> does not set
- <code>pinMode</code> for newly configured pins; an output on D0/D1 is not stopped during the
- serial window.
-</li></ul>
+<ul>
+<li><strong>Default values</strong> new board: Nano, timing <strong>off</strong>, interlocking auto, delay 0.3 s.
+  A board without the magic <code>'G'</code>, <code>'2'</code> (<code>EEPROM.md</code>) gets these values.</li>
+<li><strong>SET_ROUTE writes immediately.</strong> <code>first = 0</code> makes the route its new length at once (the routes behind it
+  shift up, <code>NACK 4</code> if it does not fit); every following piece is written directly. An interrupted
+  transfer therefore leaves a half-written route behind. The GUI always reads the route back afterwards.</li>
+<li><strong>Switching timing on</strong> gives every existing step the board delay as wait time. The first step starts immediately. Wait times run down on the 50 ms tick of the inputs.</li>
+<li><strong>Interlocking:</strong> a route counts as running until the wait time after the last step has passed.</li>
+<li><strong>Still open:</strong> <code>setPosition()</code>/<code>SERVO_LIVE</code> do not switch the unifrog relay; <code>SET_OUTPUT_DATA</code> does not set
+  <code>pinMode</code> for newly configured pins; an output on D0/D1 is not stopped during the
+  serial window.</li>
+</ul>
 <h2>10. Config button (D2, before: A7), config LED (D13) and teaching servos (firmware, 2026-11-13)</h2>
-<p><b>Since 2026-11-20 the button is on D2</b>, the DCC input: a button to GND holds D2 LOW, DCC changes the level every 58-116 µs. The firmware counts a press when D2 is LOW for 1 ms without one HIGH sample (sampled every 50 ms). A7 is a normal analog input again (Nano). Where this section says A7, read D2.</p>
-<ul><li>
-<b>A7</b> = config button: push button to GND, with an <b>external</b> 10 kΩ pull-up to 5 V (A7 has no internal
- pull-up). The firmware reads it with <code>analogRead()</code> with hysteresis: pressed below 200, released above 800.
-</li><li>
-<b>D13</b> = LED: on = normal, flashing = config mode.
-</li><li>
-An output or input that uses D13 or A7 is set to <i>not in use</i> at start-up; <code>SET_*_DATA</code> with
- D13/A7 gets <code>NACK 5</code>.
-</li></ul>
-<table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody>
-<tr><td>A7 pressed for 2 s</td><td>config mode on / off</td></tr>
-<tr><td>A7 short press (in config mode)</td><td>select next servo; it toggles, so you can see which one it is</td></tr>
-<tr><td>A7 short press (not in config mode)</td><td>GUI mode: serial port open for 5 s, the board announces itself (§3.1)</td></tr>
-<tr><td>Loc <b>9999</b>, speed knob + direction</td><td>selected servo moves (1–10° per 100 ms)</td></tr>
-<tr><td>Loc 9999 <b>F1</b></td><td>save current angle as <i>curved</i> (<code>servoMin</code>)</td></tr>
-<tr><td>Loc 9999 <b>F2</b></td><td>save current angle as <i>straight</i> (<code>servoMax</code>)</td></tr>
-<tr><td>Loc 9999 <b>F3</b></td><td>toggle the selected servo</td></tr>
-<tr><td>Loc 9999 <b>F4</b></td><td>every press: invert the frog relays of the selected servo (<code>invertFrog</code>) on / off</td></tr>
-<tr><td>Loc 9999 <b>F5</b></td><td>next servo</td></tr>
-</tbody></table>
-<p>Same operation as the OS-Servo-Decoder. The angles are in the EEPROM immediately; the GUI reads them back when connecting.</p>
-<p><b>Servos at start-up:</b> one by one, the next one every 500 ms. Each servo gets its stored position (curved or straight) for ~500 ms and is then detached. An own angle (route step, live) is not remembered.</p>
+<p><strong>Since 2026-11-20 the button is on D2</strong>, the DCC input: a button to GND holds D2 LOW, DCC changes the level every 58-116 µs. The firmware counts a press when D2 is LOW for 1 ms without one HIGH sample (sampled every 50 ms). A7 is a normal analog input again (Nano). Where this section says A7, read D2.</p>
+<ul>
+<li><strong>A7</strong> = config button: push button to GND, with an <strong>external</strong> 10 kΩ pull-up to 5 V (A7 has no internal
+  pull-up). The firmware reads it with <code>analogRead()</code> with hysteresis: pressed below 200, released above 800.</li>
+<li><strong>D13</strong> = LED: on = normal, flashing = config mode.</li>
+<li>An output or input that uses D13 or A7 is set to <em>not in use</em> at start-up; <code>SET_*_DATA</code> with
+  D13/A7 gets <code>NACK 5</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A7 pressed for 2 s</td>
+<td>config mode on / off</td>
+</tr>
+<tr>
+<td>A7 short press (in config mode)</td>
+<td>select next servo; it toggles, so you can see which one it is</td>
+</tr>
+<tr>
+<td>A7 short press (not in config mode)</td>
+<td>GUI mode: serial port open for 5 s, the board announces itself (§3.1)</td>
+</tr>
+<tr>
+<td>Loc <strong>9999</strong>, speed knob + direction</td>
+<td>selected servo moves (1–10° per 100 ms)</td>
+</tr>
+<tr>
+<td>Loc 9999 <strong>F1</strong></td>
+<td>save current angle as <em>curved</em> (<code>servoMin</code>)</td>
+</tr>
+<tr>
+<td>Loc 9999 <strong>F2</strong></td>
+<td>save current angle as <em>straight</em> (<code>servoMax</code>)</td>
+</tr>
+<tr>
+<td>Loc 9999 <strong>F3</strong></td>
+<td>toggle the selected servo</td>
+</tr>
+<tr>
+<td>Loc 9999 <strong>F4</strong></td>
+<td>every press: invert the frog relays of the selected servo (<code>invertFrog</code>) on / off</td>
+</tr>
+<tr>
+<td>Loc 9999 <strong>F5</strong></td>
+<td>next servo</td>
+</tr>
+</tbody>
+</table>
+<p>Same operation as the OS-Servo-Decoder. The angles are in the EEPROM immediately; the GUI reads them back when
+connecting.</p>
+<p><strong>Servos at start-up:</strong> one by one, the next one every 500 ms. Each servo gets its stored position (curved or straight)
+for ~500 ms and is then detached. An own angle (route step, live) is not remembered.</p>
 <h2>11. Bluetooth (HC-05, HELLO bit5, firmware 2026-11-18)</h2>
-<p>An HC-05 on D0/D1 replaces the USB cable. The GUI's <i>Board &gt; Set up Bluetooth (HC-05)</i> sets it up through the board.</p>
-<p><b>Wiring</b> (HC-05 → Nano): VCC → 5 V, GND → GND, RXD → D1 through a voltage divider (1 kΩ from D1 to RXD, 2 kΩ from RXD to GND: the HC-05 takes 3.3 V), TXD → D0 through a <b>Schottky diode</b> (BAT85 or 1N5819) with the <b>cathode at the HC-05 TXD</b>. The diode can only pull D0 low, so the USB-serial chip still drives D0 and USB keeps working while the HC-05 is attached.</p>
-<p>**BT_SETUP (<code>E0</code>).<b> The HC-05 must be in </b>AT mode**: hold its button while it gets power (LED blinks slowly, about every 2 s); AT mode is always 38400 baud. The handler only sets <code>btSetupPending</code>; <code>loop()</code> then runs <code>btSetup()</code>, which blocks for up to ~2 s:</p>
-<ol><li>
-<code>Serial.flush()</code>; for each baud rate 38400, 9600, 57600, 115200, 19200: <code>Serial.begin(baud)</code>, empty the input, send
- <code>AT\r\n</code>, wait up to 300 ms for <code>OK</code>.
-</li><li>
-Found: <code>AT+UART=115200,0,0\r\n</code> (wait for <code>OK</code>), then <code>AT+NAME=IOcore\r\n</code>, or <code>AT+NAME=IOcore-&lt;name&gt;\r\n</code>
- with the board name (only letters, digits, <code>-</code> and <code>_</code>, max. 20 characters in total). The PIN is not changed.
-</li><li>
-<code>Serial.begin(115200)</code>, empty the input, send <code>BT_RESULT</code> (<code>E3 status baud÷2400 name_ok</code>).
-</li></ol>
-<p>Meanwhile the PC gets the AT commands at the wrong baud rate (noise) and maybe <code>NACK</code>s caused by the HC-05's answers. The GUI sends nothing else during the set-up (one task, 8 s timeout) and ignores every byte until it finds a valid <code>BT_RESULT</code> frame in the byte stream. The session goes on at 115200 afterwards.</p>
-<p><b>Afterwards:</b> unplug the board and plug it in again (without holding the HC-05 button); the HC-05 now runs at 115200 baud. Pair <i>IOcore…</i> in Windows Bluetooth settings (PIN 1234, or 0000 on some modules); Windows creates a COM port for it. Connecting over that port does not reset the board: press the config button briefly (§3.1).</p>
-<p><b>Simulator.</b> <code>iocore_fw_host</code> can attach a fake HC-05 (frame <code>&#x27;H&#x27; &lt;baud÷2400&gt;</code>) that answers <code>OK</code> to every AT command at that baud rate and reports what it received (<code>&#x27;h&#x27;</code>); bytes the firmware sends at a baud rate other than 115200 (and 9600, the DFPlayer) reach the GUI as noise (<code>F0</code> per byte), never as valid frames.</p>
+<p>An HC-05 on D0/D1 replaces the USB cable. The GUI's <em>Board &gt; Set up Bluetooth (HC-05)</em> sets it up through the board.</p>
+<p><strong>Wiring</strong> (HC-05 → Nano): VCC → 5 V, GND → GND, RXD → D1 through a voltage divider (1 kΩ from D1 to RXD, 2 kΩ from
+RXD to GND: the HC-05 takes 3.3 V), TXD → D0 through a <strong>Schottky diode</strong> (BAT85 or 1N5819) with the <strong>cathode at the
+HC-05 TXD</strong>. The diode can only pull D0 low, so the USB-serial chip still drives D0 and USB keeps working while the
+HC-05 is attached.</p>
+<p><strong>BT_SETUP (<code>E0</code>).</strong> The HC-05 must be in <strong>AT mode</strong>: hold its button while it gets power (LED blinks slowly,
+about every 2 s); AT mode is always 38400 baud. The handler only sets <code>btSetupPending</code>; <code>loop()</code> then runs
+<code>btSetup()</code>, which blocks for up to ~2 s:</p>
+<ol>
+<li><code>Serial.flush()</code>; for each baud rate 38400, 9600, 57600, 115200, 19200: <code>Serial.begin(baud)</code>, empty the input, send
+   <code>AT\r\n</code>, wait up to 300 ms for <code>OK</code>.</li>
+<li>Found: <code>AT+UART=115200,0,0\r\n</code> (wait for <code>OK</code>), then <code>AT+NAME=IOcore\r\n</code>, or <code>AT+NAME=IOcore-&lt;name&gt;\r\n</code>
+   with the board name (only letters, digits, <code>-</code> and <code>_</code>, max. 20 characters in total). The PIN is not changed.</li>
+<li><code>Serial.begin(115200)</code>, empty the input, send <code>BT_RESULT</code> (<code>E3 status baud÷2400 name_ok</code>).</li>
+</ol>
+<p>Meanwhile the PC gets the AT commands at the wrong baud rate (noise) and maybe <code>NACK</code>s caused by the HC-05's
+answers. The GUI sends nothing else during the set-up (one task, 8 s timeout) and ignores every byte until it finds
+a valid <code>BT_RESULT</code> frame in the byte stream. The session goes on at 115200 afterwards.</p>
+<p><strong>Afterwards:</strong> unplug the board and plug it in again (without holding the HC-05 button); the HC-05 now runs at
+115200 baud. Pair <em>IOcore…</em> in Windows Bluetooth settings (PIN 1234, or 0000 on some modules); Windows creates a
+COM port for it. Connecting over that port does not reset the board: press the config button briefly (§3.1).</p>
+<p><strong>Simulator.</strong> <code>iocore_fw_host</code> can attach a fake HC-05 (frame <code>'H' &lt;baud÷2400&gt;</code>) that answers <code>OK</code> to every AT
+command at that baud rate and reports what it received (<code>'h'</code>); bytes the firmware sends at a baud rate other than
+115200 (and 9600, the DFPlayer) reach the GUI as noise (<code>F0</code> per byte), never as valid frames.</p>
 <h2>12. Board link (board to board, firmware 2026-11-20)</h2>
-<p>D0/D1 are never an input or output pin any more: they are the serial line. For 5 s after start-up (or after a short press on the config button) the GUI can connect at 115200 baud. Without a GUI the UART then switches to <b>9600 baud: the board link</b>. A DFPlayer on TX hears the same line and ignores the link frames.</p>
-<p><b>Frame</b> (4 bytes, back to back; after a gap of more than 3 ms a receiver starts over):</p>
+<p>D0/D1 are never an input or output pin any more: they are the serial line. For 5 s after start-up (or after
+a short press on the config button) the GUI can connect at 115200 baud. Without a GUI the UART then switches
+to <strong>9600 baud: the board link</strong>. A DFPlayer on TX hears the same line and ignores the link frames.</p>
+<p><strong>Frame</strong> (4 bytes, back to back; after a gap of more than 3 ms a receiver starts over):</p>
 <pre><code>&lt;start&gt; &lt;address&gt; &lt;value&gt; &lt;check&gt;
 start  = 0xA0 | extended &lt;&lt; 4 | hops      (101x hhhh; hops = how many boards may still pass it on, 0-15)
 check  = start ^ address ^ value          (XOR)
 basic    : value = position, 1 = straight, 0 = curved   -&gt; runs as a DCC accessory command for &lt;address&gt;
-extended : value 0-255 (angle, aspect, PWM, track)    -&gt; runs as a DCC extended command for &lt;address&gt;</code></pre>
-<p>Address 0 is not used. A board that receives a valid frame on RX (D0) <b>first passes it on</b> on TX (D1) with <code>hops - 1</code> (not when hops is 0), then runs it like the same DCC command from the track: every input with that DCC address reacts as usual. A board in a chain therefore needs no setting; a ring of boards stops after 15 hops.</p>
-<p><b>Board link output</b> (type 7, pin A = D1): <code>data[0]</code> = its own address (0 = none). A route step or custom value has the target address in its extra byte (§4, byte 4; 0 = the own address): curved / straight sends a basic frame, a raw value an extended frame. Switched on / off directly (toggle, absolute, DCC) it sends a basic frame to its own address, if it has one. One link output can so reach every address, basic and extended.</p>
-<p>Each frame sent is also reported as <code>OUTPUT_EVENT</code> state 2 with the value. With the GUI connected the UART is the GUI's: nothing is sent or received on the link.</p>
+extended : value 0-255 (angle, aspect, PWM, track)    -&gt; runs as a DCC extended command for &lt;address&gt;
+</code></pre>
+<p>Address 0 is not used. A board that receives a valid frame on RX (D0) <strong>first passes it on</strong> on TX (D1) with
+<code>hops - 1</code> (not when hops is 0), then runs it like the same DCC command from the track: every input with that
+DCC address reacts as usual. A board in a chain therefore needs no setting; a ring of boards stops after 15 hops.</p>
+<p><strong>Board link output</strong> (type 7, pin A = D1): <code>data[0]</code> = its own address (0 = none). A route step or custom
+value has the target address in its extra byte (§4, byte 4; 0 = the own address): curved / straight sends a
+basic frame, a raw value an extended frame. Switched on / off directly (toggle, absolute, DCC) it sends a basic
+frame to its own address, if it has one. One link output can so reach every address, basic and extended.</p>
+<p>Each frame sent is also reported as <code>OUTPUT_EVENT</code> state 2 with the value. With the GUI connected the UART is
+the GUI's: nothing is sent or received on the link.</p>
 </body></html>

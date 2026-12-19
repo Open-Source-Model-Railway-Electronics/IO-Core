@@ -1,11 +1,12 @@
 <h3>Board link (TX): commands to other boards</h3>
-<p>Several boards work together over a chain of wires: <b>TX (D1)</b> of one board to <b>RX (D0)</b> of the next,
-with a common GND. A board that receives a command passes it on at once and runs it as if it came from the DCC
+<p>Several boards work together over a chain of two wires: <b>LINK OUT</b> of one board to <b>LINK IN</b> of the next
+(IO-Core Basic and Power-Core; the two wires can go either way round). A board that receives a command passes it on at once and runs it as if it came from the DCC
 command station: every input with that <b>DCC address</b> reacts as usual. The other boards need no setting: set
 them up as a normal DCC decoder.</p>
-<pre>  board 1 TX (D1) ----&gt; board 2 RX (D0)
-  board 2 TX (D1) ----&gt; board 3 RX (D0)
-  GND -------------------- GND</pre>
+<pre>  board 1 LINK OUT ----&gt; board 2 LINK IN
+  board 2 LINK OUT ----&gt; board 3 LINK IN</pre>
+<p>On a bare Arduino Nano the link is the serial line: <b>TX (D1)</b> of one board to <b>RX (D0)</b> of the next,
+with a common GND.</p>
 <ul>
 <li><b>One board link output is enough.</b> Put it in an action; each step chooses the <b>address</b> (1-255) and
 <b>Curved</b> or <b>Straight</b> (a turnout command), or <b>Value</b> 0-255 (DCC extended: an aspect, a servo angle,
