@@ -11,4 +11,4 @@
  * https://creativecommons.org/publicdomain/zero/1.0/
  */
 
-const char * version = "v0.0.0" ;
+const char * version = "v0.2" ;
