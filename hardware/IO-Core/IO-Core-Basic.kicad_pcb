@@ -1735,7 +1735,7 @@
 		(path "/69075966-c5e8-4eb0-a29f-a3b95b2ae9b2/c4fc9ea4-5206-49a9-9b0c-f74d16c20bcc")
 		(sheetname "bluetooth")
 		(sheetfile "bluetooth.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -10.09 14.03)
 			(end -1.46 14.03)
@@ -8546,7 +8546,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part#" "C880572"
+		(property "JLCPCB Part#" "C466970"
 			(at 0 0 -90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8563,7 +8563,7 @@
 		(path "/0c27c8b7-3734-4129-8cd0-d3d033ef2608/80c24d65-074a-4378-9cce-b34b11091ccc")
 		(sheetname "D_bridge")
 		(sheetfile "D_bridge.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -14912,11 +14912,24 @@
 				)
 			)
 		)
+		(property "JLCPCB Part#" "C466970"
+			(at 0 0 -90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "07c2a0cb-584c-46b2-86b8-256d12eaeb79")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "TerminalBlock*:*")
 		(path "/672a1611-cd4b-4524-a35e-446c8a1769d7/894ac10d-ce8f-4518-9ad9-ed1d9db4e121")
 		(sheetname "Link")
 		(sheetfile "Link.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -24864,11 +24877,24 @@
 				)
 			)
 		)
+		(property "JLCPCB Part#" "C466970"
+			(at 0 0 -90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3541692a-6062-45b5-a861-2b8271a099ea")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "TerminalBlock*:*")
 		(path "/672a1611-cd4b-4524-a35e-446c8a1769d7/49d53fb3-292e-4574-8486-5a5032e504d8")
 		(sheetname "Link")
 		(sheetfile "Link.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -26690,7 +26716,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part#" "C880572"
+		(property "JLCPCB Part#" "C466970"
 			(at 0 0 -90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -26707,7 +26733,7 @@
 		(path "/332c6304-43a6-4780-9182-f6ebf90d0c1b/3a24684f-a372-4d65-a5e6-d549bb65afae")
 		(sheetname "DFPlayer")
 		(sheetfile "DFPlayer.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -32141,7 +32167,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part#" "C880572"
+		(property "JLCPCB Part#" "C466970"
 			(at 0 0 -90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -32158,7 +32184,7 @@
 		(path "/1efd0b4f-2acb-4126-88e4-4e4c50af21d3/ea7d5546-ae15-4d14-9afb-3421cabb73ec")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)

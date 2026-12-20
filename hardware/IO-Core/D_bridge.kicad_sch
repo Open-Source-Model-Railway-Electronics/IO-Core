@@ -5,248 +5,6 @@
 	(uuid "43d2ffbd-62cb-4cca-b974-5aea08bd7c9a")
 	(paper "A4")
 	(lib_symbols
-		(symbol "Connector:Conn_01x04_Pin"
-			(pin_names
-				(offset 1.016) hide)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "J"
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Conn_01x04_Pin"
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Generic connector, single row, 01x04, script generated"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "Conn_01x04_Pin_1_1"
-				(polyline
-					(pts
-						(xy 1.27 -5.08) (xy 0.8636 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -2.54) (xy 0.8636 -2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy 0.8636 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 2.54) (xy 0.8636 2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 0.8636 -4.953)
-					(end 0 -5.207)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 -2.413)
-					(end 0 -2.667)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 0.127)
-					(end 0 -0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 2.667)
-					(end 0 2.413)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(pin passive line
-					(at 5.08 2.54 180)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 3.81)
-					(name "Pin_3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -5.08 180)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "Connector:Screw_Terminal_01x02"
 			(pin_names
 				(offset 1.016) hide)
@@ -1199,12 +957,6 @@
 		)
 	)
 	(junction
-		(at 175.26 69.85)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "22f92e87-a684-4c64-9bf0-90410ef3592d")
-	)
-	(junction
 		(at 156.21 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1235,12 +987,6 @@
 		(uuid "e333e66d-029c-4f54-b70d-79b49d88dd8d")
 	)
 	(junction
-		(at 175.26 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e925dd2b-789a-4dae-b2d4-090dcfc39d99")
-	)
-	(junction
 		(at 148.59 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1254,16 +1000,6 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 78.74) (xy 175.26 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00152a68-4813-41f7-a301-7947c40e1fcb")
-	)
-	(wire
-		(pts
 			(xy 148.59 83.82) (xy 148.59 93.98)
 		)
 		(stroke
@@ -1271,16 +1007,6 @@
 			(type default)
 		)
 		(uuid "03ce6fd8-5ad9-4f0d-b18e-9120d472f64b")
-	)
-	(wire
-		(pts
-			(xy 175.26 69.85) (xy 177.8 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "078d44c0-21c8-4aed-8d7a-f0b9467b02ba")
 	)
 	(wire
 		(pts
@@ -1294,16 +1020,6 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 74.93) (xy 175.26 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1d633162-a791-4f52-9ed4-717c938b52ca")
-	)
-	(wire
-		(pts
 			(xy 160.02 96.52) (xy 172.72 96.52)
 		)
 		(stroke
@@ -1311,16 +1027,6 @@
 			(type default)
 		)
 		(uuid "25e2e177-0a38-4ee8-8900-524f5b25175d")
-	)
-	(wire
-		(pts
-			(xy 175.26 77.47) (xy 177.8 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "28c58d7b-c247-4338-92f5-44760fde2416")
 	)
 	(wire
 		(pts
@@ -1374,16 +1080,6 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 74.93) (xy 175.26 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "45901074-83e2-4f1f-9e47-8f076c1acc98")
-	)
-	(wire
-		(pts
 			(xy 160.02 96.52) (xy 160.02 97.79)
 		)
 		(stroke
@@ -1401,16 +1097,6 @@
 			(type default)
 		)
 		(uuid "4baae098-677c-4c71-8a58-6cf068fac523")
-	)
-	(wire
-		(pts
-			(xy 175.26 68.58) (xy 175.26 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "565dfafd-36e9-4bed-befd-51bdb6070a2a")
 	)
 	(wire
 		(pts
@@ -1514,16 +1200,6 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 72.39) (xy 175.26 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "beb599b5-cd76-47ba-937c-a0fa911b5221")
-	)
-	(wire
-		(pts
 			(xy 148.59 109.22) (xy 156.21 109.22)
 		)
 		(stroke
@@ -1571,16 +1247,6 @@
 			(type default)
 		)
 		(uuid "df591288-0d12-4639-8abc-b2f83cb5d95c")
-	)
-	(wire
-		(pts
-			(xy 177.8 72.39) (xy 175.26 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e41c49ed-1d8e-4495-bcaf-e4a2d67e9fac")
 	)
 	(wire
 		(pts
@@ -1980,7 +1646,7 @@
 				(hide yes)
 			)
 		)
-		(property "JLCPCB Part#" "C880572"
+		(property "JLCPCB Part#" "C466970"
 			(at 115.57 96.52 0)
 			(effects
 				(font
@@ -2065,73 +1731,6 @@
 			(project "servoDecoderInCabinet"
 				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/0c27c8b7-3734-4129-8cd0-d3d033ef2608"
 					(reference "#FLG01101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 175.26 78.74 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "9bac7e66-0fc9-4bd4-b2cc-ee9b29f51689")
-		(property "Reference" "#PWR01104"
-			(at 175.26 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 175.26 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 175.26 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 175.26 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 175.26 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7f798884-d7eb-4fba-8817-82a9f68b61b8")
-		)
-		(instances
-			(project "IO-Core-Basic"
-				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/0c27c8b7-3734-4129-8cd0-d3d033ef2608"
-					(reference "#PWR01104")
 					(unit 1)
 				)
 			)
@@ -2296,157 +1895,6 @@
 			(project "servoDecoderInCabinet"
 				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/0c27c8b7-3734-4129-8cd0-d3d033ef2608"
 					(reference "#PWR02106")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 175.26 68.58 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c9ad94b6-b2ed-4108-a071-4297bdd0eb0b")
-		(property "Reference" "#PWR01103"
-			(at 175.26 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "VCC"
-			(at 175.26 64.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 175.26 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 175.26 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 175.26 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "3ce29bd5-2ba4-4b1d-9520-f0f24885dadb")
-		)
-		(instances
-			(project "IO-Core-Basic"
-				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/0c27c8b7-3734-4129-8cd0-d3d033ef2608"
-					(reference "#PWR01103")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:Conn_01x04_Pin")
-		(at 182.88 74.93 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d85efcd0-a171-4b71-bce5-b466fa61b0f5")
-		(property "Reference" "J1102"
-			(at 184.15 72.3899 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "Conn_01x04_Pin"
-			(at 184.15 74.9299 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
-			(at 182.88 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 182.88 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x04, script generated"
-			(at 182.88 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "JLCPCB Part#" ""
-			(at 182.88 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "4032f376-5ab1-4c63-a850-7ed7138fa2a1")
-		)
-		(pin "4"
-			(uuid "40de5d96-34da-4412-9c76-34c56689c194")
-		)
-		(pin "2"
-			(uuid "7a52150a-bb64-4ca8-8f36-8ed3d5db88ba")
-		)
-		(pin "3"
-			(uuid "837d51fb-a835-4425-8c28-ff65e7b565bf")
-		)
-		(instances
-			(project ""
-				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/0c27c8b7-3734-4129-8cd0-d3d033ef2608"
-					(reference "J1102")
 					(unit 1)
 				)
 			)
