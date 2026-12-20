@@ -88,8 +88,7 @@ P17 (A6).
 ## Program (GUI)
 
 - [x] Board types *IO-Core Basic* and *Power-Core* in the program, with what each board can do (2026-12-05).
-- [ ] Help texts still partly describe the Nano: `output.link` (TX → RX with a common GND), `board.config` (button
-      on D2), `board.bluetooth` (Nano wiring only).
+- [x] Help texts no longer assume a Nano: `output.link`, `board.config`, `board.bluetooth`, `input.pin` (2026-12-20).
 - [ ] NX-Editor: an English interface.
 - [ ] Translations: later (English only for now).
 
