@@ -27,9 +27,7 @@ which is handy when you ask someone for help.</li>
 <li>A failed upload does not break the board. Just try again.</li>
 </ul>
 
-<h3>Via ArduinoISP programmer (advanced)</h3>
-<p>Only for boards without a USB bootloader, or a board that no longer answers. You need a second Arduino running
-the <i>ArduinoISP</i> sketch, wired to the six ICSP pins of your board. Choose the port of that <i>programmer</i>
-Arduino. This also sets the chip settings (fuses) and removes the USB bootloader, so afterwards you can only update
-this board with the programmer. It also <b>erases your settings</b> on the board: save them with <b>File → Save</b>
-first, and write them back afterwards.</p>
+<h3>A board without a bootloader</h3>
+<p>A bare chip, or a board that no longer answers, has no USB bootloader. This window cannot help it: put the
+bootloader on once through the ICSP pins with the scripts in the <i>bootloader</i> folder of the installation (read
+its <i>README</i>). After that the board works like a Nano and you update it here.</p>

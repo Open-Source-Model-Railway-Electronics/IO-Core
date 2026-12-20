@@ -130,8 +130,9 @@ P17 (A6).
       made by `scripts/make_screenshots.py`, names `tutorial/step-…`); `PROTOCOL.html` regenerated from `PROTOCOL.md`;
       the English help texts (board link, config button, Bluetooth, input pin, start page) no longer assume a Nano.
 - [ ] Open drop-down lists (output type list, pin list) are still taken by hand: `outputs_explained_1.png` shows the old
-      pin name `D3` instead of `P1 (D3)`. The `flash.firmware` help describes the ArduinoISP option that is still in
-      the Flash window (the project rule says burning with ICSP stays out of the GUI: decide).
+      pin name `D3` instead of `P1 (D3)`.
+- [x] The ArduinoISP option is gone from the Flash window (2026-12-20): burning the bootloader and fuses stays in
+      `installer-files/bootloader` (`burn-bootloader.bat`); the `flash.firmware` help points there.
 - [ ] Photos of the real boards.
 - [ ] Screenshots: see below.
 

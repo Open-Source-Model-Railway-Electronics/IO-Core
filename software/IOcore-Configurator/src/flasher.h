@@ -27,8 +27,7 @@ class Flasher : public QObject
 public:
     enum Method {
         UnoNewNano115200,   // Arduino bootloader (Optiboot), 115200 baud: Uno, new Nano
-        OldNano57600,       // Arduino bootloader, 57600 baud: old Nano ("ATmega328P (Old Bootloader)")
-        ArduinoIsp          // Arduino as ISP programmer (stk500v1, 19200 baud), also writes fuses
+        OldNano57600        // Arduino bootloader, 57600 baud: old Nano ("ATmega328P (Old Bootloader)")
     };
     Q_ENUM(Method)
 
@@ -40,7 +39,7 @@ public:
         PortBusy,           // port is open in another program (access denied)
         PortNotFound,       // port does not exist (board unplugged?)
         NoSync,             // no answer from the bootloader: wrong board type / baud rate
-        Signature,          // wrong chip or ISP wiring problem
+        Signature,          // wrong chip
         Verify,             // written data does not match
         Cancelled,
         Other
@@ -148,7 +147,6 @@ private:
     QLineEdit      *m_hex = nullptr;
     QPushButton    *m_browse = nullptr;
     QComboBox      *m_method = nullptr;
-    QLabel         *m_ispNote = nullptr;
     QPushButton    *m_flashBtn = nullptr;
     QPushButton    *m_closeBtn = nullptr;
     QProgressBar   *m_bar = nullptr;

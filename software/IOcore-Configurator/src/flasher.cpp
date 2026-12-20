@@ -24,12 +24,6 @@
 
 namespace {
 
-// ATmega328P fuses for ISP programming (same as OS-software-tool/boards.ini)
-const char *kIspLock  = "0x3F";
-const char *kIspEfuse = "0xFD";
-const char *kIspHfuse = "0xDA";
-const char *kIspLfuse = "0xFF";
-
 QString avrdudeExeName()
 {
 #ifdef Q_OS_WIN
@@ -130,18 +124,6 @@ QStringList Flasher::arguments(const QString &port, const QString &hexPath, Meth
           << QStringLiteral("-D")
           << QStringLiteral("-U") << flashOp;
         break;
-    case ArduinoIsp:
-        // Same as OS-software-tool/UPLOAD_FIRMWARE.bat: chip erase, flash, lock and fuses.
-        a << QStringLiteral("-c") << QStringLiteral("stk500v1")
-          << QStringLiteral("-P") << avrdudePort(port)
-          << QStringLiteral("-b") << QStringLiteral("19200")
-          << QStringLiteral("-e")
-          << QStringLiteral("-U") << flashOp
-          << QStringLiteral("-U") << QStringLiteral("lock:w:%1:m").arg(QLatin1String(kIspLock))
-          << QStringLiteral("-U") << QStringLiteral("efuse:w:%1:m").arg(QLatin1String(kIspEfuse))
-          << QStringLiteral("-U") << QStringLiteral("hfuse:w:%1:m").arg(QLatin1String(kIspHfuse))
-          << QStringLiteral("-U") << QStringLiteral("lfuse:w:%1:m").arg(QLatin1String(kIspLfuse));
-        break;
     }
     return a;
 }
@@ -227,7 +209,7 @@ void Flasher::onReadyRead()
 // Splits avrdude output into lines and follows its progress bars.
 // Without a terminal avrdude 6.x prints "Writing | " and then one '#' per 2 %,
 // followed by " | 100% 1.23s". The first "Writing" bar is the flash write,
-// the "Reading" bar right after it is the verify; later bars (fuses) are ignored.
+// the "Reading" bar right after it is the verify.
 void Flasher::handleText(const QString &text)
 {
     m_allOutput += text;
@@ -423,7 +405,6 @@ FlashDialog::FlashDialog(const QString &preselectPort, QWidget *parent)
     m_method = new QComboBox(this);
     m_method->addItem(tr("Arduino Uno / Nano (new bootloader)"), int(Flasher::UnoNewNano115200));
     m_method->addItem(tr("Arduino Nano (old bootloader)"),       int(Flasher::OldNano57600));
-    m_method->addItem(tr("Via ArduinoISP programmer (advanced)"), int(Flasher::ArduinoIsp));
     {
         const int saved = QSettings().value(QStringLiteral("flash/method"), int(Flasher::UnoNewNano115200)).toInt();
         const int idx = m_method->findData(saved);
@@ -431,14 +412,6 @@ FlashDialog::FlashDialog(const QString &preselectPort, QWidget *parent)
     }
     form->addRow(tr("Board type:"), m_method);
     root->addLayout(form);
-
-    m_ispNote = new QLabel(tr("<b>Advanced:</b> choose the port of the <i>programmer</i> Arduino (running ArduinoISP), "
-                              "wired to the ICSP pins of your board. This also sets the fuses and "
-                              "<b>removes the USB bootloader</b>: afterwards the board can only be updated "
-                              "with the programmer again. The settings stored on the board are erased."), this);
-    m_ispNote->setWordWrap(true);
-    m_ispNote->setStyleSheet(QStringLiteral("color: #b35900;"));
-    root->addWidget(m_ispNote);
 
     // Flash button + progress
     m_flashBtn = new QPushButton(tr("Flash"), this);
@@ -488,14 +461,8 @@ FlashDialog::FlashDialog(const QString &preselectPort, QWidget *parent)
 
     refreshPorts(preselectPort);
 
-    auto updateIspNote = [this] {
-        m_ispNote->setVisible(m_method->currentData().toInt() == int(Flasher::ArduinoIsp));
-    };
-    updateIspNote();
-
     connect(m_refresh, &QToolButton::clicked, this, [this] { refreshPorts(m_port->currentData().toString()); });
     connect(m_browse, &QPushButton::clicked, this, &FlashDialog::browseHex);
-    connect(m_method, QOverload<int>::of(&QComboBox::currentIndexChanged), this, updateIspNote);
     connect(m_flashBtn, &QPushButton::clicked, this, &FlashDialog::startFlash);
     connect(m_closeBtn, &QPushButton::clicked, this, &FlashDialog::reject);
     connect(m_detailsBtn, &QToolButton::toggled, this, &FlashDialog::setDetailsVisible);
@@ -618,7 +585,6 @@ void FlashDialog::onFinished(bool ok, const QString &summary)
 
 QString FlashDialog::failureHint(Flasher::Failure f) const
 {
-    const bool isp = m_method->currentData().toInt() == int(Flasher::ArduinoIsp);
     switch (f) {
     case Flasher::AvrdudeMissing:
         return tr("The folder <i>tools/avrdude</i> next to IOcoreGUI is missing. Install the program again.");
@@ -630,15 +596,10 @@ QString FlashDialog::failureHint(Flasher::Failure f) const
     case Flasher::PortNotFound:
         return tr("Check the USB cable, click <b>Refresh</b> and choose the right port.");
     case Flasher::NoSync:
-        if (isp)
-            return tr("Check that the programmer Arduino runs ArduinoISP, that the right port is chosen "
-                      "and that the wires to the board are correct. A 10 µF capacitor between RESET and GND "
-                      "of the programmer often helps.");
         return tr("Choose another <b>board type</b> (for example \"Arduino Nano (old bootloader)\") and try "
                   "again. Also check that the right port is chosen and close other programs that use the board.");
     case Flasher::Signature:
-        return isp ? tr("Check the six wires between the programmer and the board, and that the board has power.")
-                   : tr("This board does not have an ATmega328P chip. IOcore needs an Arduino Uno or Nano.");
+        return tr("This board does not have an ATmega328P chip. IOcore needs an Arduino Uno or Nano.");
     case Flasher::Verify:
         return tr("Try again. If it keeps failing, try another USB cable or USB port.");
     case Flasher::Cancelled:
