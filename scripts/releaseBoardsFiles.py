@@ -18,7 +18,8 @@ Per board (a folder in hardware/ with a .kicad_pcb):
    installer-files/hardware/<pcb name>/ already holds a plugin export (a BOM): that is kept, never replaced by Gerbers only.
 3. Replaces installer-files/hardware/<pcb name>/ with them. The rest of installer-files/ is left alone; a run over all boards
    also removes installer-files/hardware/<name>/ of boards that are no longer in hardware/ (renamed or removed).
-4. Removes jlcpcb/gerber/ and jlcpcb/production_files/ from the board folder. jlcpcb/project.db stays: it holds
+4. Removes jlcpcb/gerber/ and jlcpcb/production_files/ from the board folder (tries again when a file is in use,
+   and says [WARN] when something is left). jlcpcb/project.db stays: it holds
    the LCSC part numbers you chose in the plugin.
 
 The installer copies installer-files/hardware/ to Documents\\IOcore\\Hardware.
@@ -29,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent       # the repository (this file is in scripts/)
@@ -70,14 +72,30 @@ def find_kicad_cli():
     return str(found[-1]) if found else None
 
 
+def remove_tree(path, tries=4):
+    """Delete a folder; Dropbox or KiCad may hold a file for a moment, so try again a few times.
+    Returns the paths that are still there (an empty list when everything is gone)."""
+    for attempt in range(tries):
+        shutil.rmtree(path, ignore_errors=True)
+        if not Path(path).exists():
+            return []
+        time.sleep(0.5 * (attempt + 1))
+    return [str(f) for f in Path(path).rglob("*")] or [str(path)]
+
+
 def remove_caches(folder):
-    freed = 0
+    """(bytes freed, files that could not be removed)."""
+    freed, stuck = 0, []
     for pattern in CACHES:
         for f in folder.glob(pattern):
             if f.is_file():
-                freed += f.stat().st_size
-                f.unlink()
-    return freed
+                size = f.stat().st_size
+                try:
+                    f.unlink()
+                    freed += size
+                except OSError:
+                    stuck.append(str(f))
+    return freed, stuck
 
 
 def plugin_files(pcb):
@@ -105,14 +123,19 @@ def kicad_gerbers(pcb, cli, out):
 
 
 def tidy_plugin_output(pcb):
+    """Remove the plugin's output folders; returns what could not be removed."""
+    left = []
     for sub in PLUGIN_OUTPUT:
-        shutil.rmtree(pcb.parent / "jlcpcb" / sub, ignore_errors=True)
+        left += remove_tree(pcb.parent / "jlcpcb" / sub)
+    return left
 
 
 def release_board(pcb, cli, stale_ok):
     """True when installer-files/hardware/<pcb>/ is up to date."""
     label = pcb.parent.relative_to(HARDWARE).as_posix()
-    freed = remove_caches(pcb.parent)
+    freed, stuck = remove_caches(pcb.parent)
+    for f in stuck:
+        print(f"[WARN] {label}: could not remove {f} (in use? close KiCad and check Dropbox)")
     if freed:
         print(f"[INFO] {label}: cache and logs removed ({freed / 1e6:.1f} MB)")
     files = plugin_files(pcb)
@@ -148,8 +171,12 @@ def release_board(pcb, cli, stale_ok):
         shutil.rmtree(target, ignore_errors=True)
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copytree(stage, target)
-    tidy_plugin_output(pcb)
+    left = tidy_plugin_output(pcb)
     print(f"[OK] {label} -> installer-files/hardware/{pcb.stem}/: {what}")
+    if left:
+        print(f"[WARN] {label}: the plugin output is released but NOT fully removed from {pcb.parent.name}/jlcpcb/ "
+              f"({len(left)} item(s), e.g. {left[0]}): something holds it (KiCad? Dropbox?). Close it and run this again, "
+              f"or delete the folders by hand.")
     return True
 
 
