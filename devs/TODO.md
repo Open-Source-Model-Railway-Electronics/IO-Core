@@ -70,7 +70,7 @@ P17 (A6).
 - [x] **Learn the DCC address with the config button** (2026-12-07): board option (type byte bit 7), twice a short press,
       the next accessory command is the first address of the toggle / absolute inputs that have one, consecutive in
       input order; inputs without an address are skipped; routes cannot have an address with the option on. Built
-      in firmware and program. Flash is now 97 % (912 B free).
+      in firmware and program. Flash was 97 % (912 B free); on 2026-12-20 it is 98 % (518 B free), RAM 72 % (563 B free).
 - [ ] **Parked: level crossing.** A simple version was built and tested in the simulator (commit 78a2523, taken out
       again on 2026-12-08, see the revert): one detector per track as an input type, closed while at least one is
       occupied, open after all were free for 2 s, two lists of steps (a train comes / all tracks free) on the first

@@ -11,6 +11,7 @@ on:
       - 'docs/site/**'
       - 'docs/*.md'
       - 'docs/images/**'
+      - 'docs/gifs/**'
       - 'docs/wiring/**'
       - 'docs/tutorial/**'
       - '.github/workflows/pages.yml'
