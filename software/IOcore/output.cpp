@@ -456,19 +456,11 @@ StateFunction( flashing )
         timer.PT   = eedata.switchTime * 10 ;
     }
 
-    if( timer.update(1) )
-    {
-        if( eedata.state ) // BLINK
-        {
-            digitalWrite( eedata.pinA, !digitalRead( eedata.pinA )) ;
-            if( eedata.pinB != NA ) digitalWrite( eedata.pinB, !digitalRead( eedata.pinA ) ); // B is the inverse of A
-        }
-        else                // OFF
-        {
-            digitalWrite( eedata.pinA, LOW ) ;
-            if( eedata.pinB != NA ) digitalWrite( eedata.pinB, LOW ) ;
-        }
-    }
+    if( timer.update( eedata.state ) ) phase ^= 1 ;     // off: the timer is held at zero
+    if( !eedata.state ) phase = 1 ;                     // so the next ON starts at once, with lamp A
+
+    digitalWrite( eedata.pinA, eedata.state &&  phase ) ;                               // OFF: both dark at once
+    if( eedata.pinB != NA ) digitalWrite( eedata.pinB, eedata.state && !phase ) ;       // BLINK: B in opposite phase
 
     if( eedata.type != singleFlashing && eedata.type != doubleFlashing ) return 1 ;
 

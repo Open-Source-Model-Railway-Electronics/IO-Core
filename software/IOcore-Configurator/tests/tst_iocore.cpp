@@ -126,7 +126,7 @@ private:
         QString err;
         QVERIFY2(r.link->openDevice(r.sim, false, &err), qPrintable(err));   // the firmware is silent until asked
         QVERIFY(ready.wait(1000));
-        QCOMPARE(ready.first().first().toString(), QStringLiteral("v0.0.0"));
+        QVERIFY(ready.first().first().toString().startsWith(QLatin1Char('v')));   // the version changes with every release
         waitFinished(r);                 // HELLO
         QVERIFY(r.link->caps().known);
     }
@@ -1657,6 +1657,38 @@ private slots:
         QVERIFY2(flashes >= 3, qPrintable(QString::number(flashes)));   // 2 per second
         QVERIFY(a > 0 && b > 0);
         QCOMPARE(both, 0);
+        QCOMPARE(r.errors, 0);
+    }
+
+    void simulatorDoubleFlashing()
+    {
+        // on: A and B blink in opposite phase, starting at once; off: both dark at once, however slow the blinking is
+        Rig r; makeRig(r);
+        OutputConfig lamps; lamps.type = DoubleFlashing; lamps.pinA = 4; lamps.pinB = 5; lamps.setSwitchTime(100);   // 1 s half period
+        r.sim->setOutput(0, lamps);
+        InputConfig in; in.type = Latching; in.address = 20; in.outputId = 0;
+        r.sim->setInput(0, in);
+        QTest::qWait(300);
+        auto level = [&](int pin) { return int(r.sim->pin(pin).level); };
+        QCOMPARE(level(4) + level(5), 0);                              // off: dark
+        r.link->triggerInput(0, 1);
+        QTRY_COMPARE_WITH_TIMEOUT(level(4) + level(5), 1, 150);        // on: exactly one lit, at once
+        int a = 0, b = 0, same = 0;
+        QElapsedTimer t; t.start();
+        while (t.elapsed() < 3200)                                     // three changes
+        {
+            const int pa = level(4), pb = level(5);
+            a += pa; b += pb; same += (pa == pb);
+            QTest::qWait(3);
+        }
+        QVERIFY(a > 0 && b > 0);
+        QCOMPARE(same, 0);
+        r.link->triggerInput(0, 0);
+        QTRY_COMPARE_WITH_TIMEOUT(level(4) + level(5), 0, 150);        // off: dark at once, not after a half period
+        QTest::qWait(1500);
+        QCOMPARE(level(4) + level(5), 0);
+        r.link->triggerInput(0, 1);                                    // and on again at once
+        QTRY_COMPARE_WITH_TIMEOUT(level(4) + level(5), 1, 150);
         QCOMPARE(r.errors, 0);
     }
 
