@@ -96,7 +96,7 @@ The program warns you when a file asks for something the board cannot do. Pins a
 | `dcc-inputs-16-sequential` | The same with 16 inputs on DCC 1–16 | 1–16 | IO-Core Basic | – |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
 | `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on LINK IN (D0) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
-| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; blocks not linked | – | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; the last distant signal looks at the next board | LINK IN (D0) | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
 | `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear; the last distant arm follows block 4 on LINK IN (D0), block 1 goes out on LINK OUT (D1) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
 | `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [wiring](wiring/examples/servos-2-turnouts-joystick.png) |
@@ -593,10 +593,13 @@ one board. The complete wiring is in the [diagram of `block-signals-3-colour`](w
 Test it in **Simulate**: click a sensor to make its block occupied. A long train in two blocks gives red, red,
 yellow, green.
 
-**Unlinked blocks with distant signals:** a main signal with *Next block: none* shows red / green. Its distant
-signal is a second block signal output. It has the **same detector** as own block and the aspects yellow / green.
-On the Block Addon, the distant signal uses lamps B (yellow) and C (green). The main signal uses A (green) and
-D (red). See the [diagram of `block-signals-main-distant`](wiring/examples/block-signals-main-distant.png).
+**Main signals with distant signals:** a main signal with *Next block: none* shows red / green. Its detector is
+the one on its own Block Addon. A distant signal is a second block signal output on the same Addon. It
+announces the **next** main signal, so set *Own block* to the detector of its own Addon and *Next block* to the
+detector of the next Addon. The aspects are yellow / green. On the Block Addon, the distant signal uses lamps B
+(yellow) and C (green). The main signal uses A (green) and D (red). The distant signal of the last post needs the
+first block of the next board: it arrives on **LINK IN (D0)**, as in the 3-colour example, and block 1 goes on
+**LINK OUT (D1)**. See the [diagram of `block-signals-main-distant`](wiring/examples/block-signals-main-distant.png).
 
 ---
 

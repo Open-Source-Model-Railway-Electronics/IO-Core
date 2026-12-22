@@ -2988,6 +2988,22 @@ private slots:
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
             QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // D1 low = current: that board's LINK IN (D0) reads occupied; signal 1 red (D6)
         }
+        {   // main + distant signals: the distant signal announces the next main signal (next block)
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("block-signals-main-distant.json"));
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);              // main 1: green (A on D3)
+            QTRY_VERIFY(sim.pin(5).level && !sim.pin(4).level);              // distant 1: green (C on D5)
+            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);              // distant 1 announces main 2: yellow (B on D4)
+            QVERIFY(sim.pin(3).level && !sim.pin(6).level);                 // main 1 stays green: its own block is free
+            QTRY_VERIFY(sim.pin(11).level);                                 // main 2: red (D of IDC 2 = P9 = D11)
+            QTRY_VERIFY(sim.pin(15).level == false);                        // distant 3 (B = P12 = A1): block 4 free, not yellow
+            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_VERIFY(sim.pin(15).level && !sim.pin(16).level);            // distant 3: yellow (B = P12 = A1)
+            sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
+            QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // LINK OUT (D1) low; main 1 red (D6)
+        }
         {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));

@@ -343,16 +343,23 @@ ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)
 ins += [inp("sensor", None, 0, name="Block 4 (next board) occupied")]            # D0 = LINK IN
 save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
 
-# Main signals (A green, D red) with their distant signals (B yellow, C green), blocks not linked:
-# the distant signal shows what the main signal ahead shows, from the same detector.
+# Main signals (A green, D red) with their distant signals (B yellow, C green). Every satellite (Block Addon) has the
+# detector of its own block only. The main signal of position k follows that detector. The distant signal on the same
+# satellite announces the main signal of the NEXT position, so it follows the next block: yellow when the next block is
+# occupied (that main signal is red), green otherwise. The distant signal of position 3 needs block 4, the first block
+# of the next board: it arrives on LINK IN (D0). Block 1 goes backwards on LINK OUT (D1), as in the 3-colour example.
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
     outs += [out("blockSignal", a, None, None, d, data=block_data(LAMP_D, LAMP_D, LAMP_A, k), lamps=COLORS,
                  name=f"Main signal {k + 1}"),
-             out("blockSignal", None, b, c, None, data=block_data(LAMP_B, LAMP_B, LAMP_C, k),
+             out("blockSignal", None, b, c, None, data=block_data(LAMP_B, LAMP_B, LAMP_C, k, k + 1),
                  lamps=(GREEN, YELLOW, GREEN, RED), name=f"Distant signal {k + 1}")]
-save("block-signals-main-distant.json", board("Block main+dist", outs, detectors([addon(k)[4] for k in range(3)])))
+outs.append(out("singleSteady", D1, name="Block 1 occupied (LINK OUT)"))        # low while block 1 is occupied
+ins = [inp("latching", None, addon(0)[4], len(outs) - 1, name="Block 1 occupied")]   # absolute input: follows the detector
+ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)
+ins += [inp("sensor", None, 0, name="Block 4 (next board) occupied")]            # D0 = LINK IN
+save("block-signals-main-distant.json", board("Block main+dist", outs, ins))
 
 # Semaphore signals: combined posts with a main arm and a distant arm on servos; they follow the detectors.
 # The servos are on the servo connector of the Block Addon (A and B). Occupied = arm horizontal (90 degrees),

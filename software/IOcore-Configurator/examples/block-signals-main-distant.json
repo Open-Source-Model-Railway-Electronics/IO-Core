@@ -50,7 +50,7 @@
         2,
         2,
         4,
-        0
+        16
       ],
       "lampColors": [
         "#22c55e",
@@ -100,7 +100,7 @@
         2,
         2,
         4,
-        17
+        33
       ],
       "lampColors": [
         "#22c55e",
@@ -150,7 +150,7 @@
         2,
         2,
         4,
-        34
+        50
       ],
       "lampColors": [
         "#22c55e",
@@ -162,8 +162,8 @@
       "index": 5
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "singleSteady",
+      "pinA": 1,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -177,6 +177,7 @@
         0,
         0
       ],
+      "name": "Block 1 occupied (LINK OUT)",
       "index": 6
     },
     {
@@ -344,10 +345,10 @@
   ],
   "inputs": [
     {
-      "type": "sensor",
+      "type": "latching",
       "address": null,
       "pin": 7,
-      "output": 0,
+      "output": 6,
       "route": [],
       "name": "Block 1 occupied",
       "index": 0
@@ -371,11 +372,12 @@
       "index": 2
     },
     {
-      "type": "notInUse",
+      "type": "sensor",
       "address": null,
-      "pin": null,
+      "pin": 0,
       "output": 0,
       "route": [],
+      "name": "Block 4 (next board) occupied",
       "index": 3
     },
     {

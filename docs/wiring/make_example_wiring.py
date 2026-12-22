@@ -929,7 +929,13 @@ def titles():
                                    'common GND needed. The board link is off then: D0 / D1 are pins.')
     T['block-signals-main-distant'] = ('IO-Core Basic: 3 blocks with a main signal (red / green) and a distant signal '
                                        '(yellow / green)', NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' The main signal uses '
-                                       'lamps A (green) and D (red), the distant signal lamps B (yellow) and C (green).')
+                                       'lamps A (green) and D (red), the distant signal lamps B (yellow) and C (green). '
+                                       'The main signal follows the detector of its own Addon, the distant signal '
+                                       'announces the next main signal, so it follows the next block. The distant signal '
+                                       'of post 3 follows block 4, the first block of the next board: that board sends it '
+                                       'over its LINK OUT to LINK IN (D0) of this board. This board does the same for '
+                                       'block 1 on LINK OUT (D1, low while occupied) for the previous board. Two wires '
+                                       'each, either way round. The board link is off then: D0 / D1 are pins.')
     T['block-signals-semaphore'] = ('IO-Core Basic: 3 blocks with a main and a distant semaphore arm',
                                     NOTE_BLOCK + ' The two arms are servos on the servo header of the Block Addon '
                                     '(A = main arm, B = distant arm, 5 V from the board). Servo cable: orange = signal, red = 5V, brown = GND; '
