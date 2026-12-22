@@ -343,18 +343,21 @@ ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)
 ins += [inp("sensor", None, 0, name="Block 4 (next board) occupied")]            # D0 = LINK IN
 save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
 
-# Main signals (A green, D red) with their distant signals (B yellow, C green). Every satellite (Block Addon) has the
-# detector of its own block only. The main signal of position k follows that detector. The distant signal on the same
-# satellite announces the main signal of the NEXT position, so it follows the next block: yellow when the next block is
-# occupied (that main signal is red), green otherwise. The distant signal of position 3 needs block 4, the first block
-# of the next board: it arrives on LINK IN (D0). Block 1 goes backwards on LINK OUT (D1), as in the 3-colour example.
+# Main signals (A green, D red) with their distant signals (B yellow, C green). The Block Addon on the boundary of
+# block k and block k + 1 has the detector of the block BEHIND it (block k: the track feed of that block runs through
+# the detector) and it switches the brake section (C) and the stop section (D) of block k. Its main signal and distant
+# signal belong to block k + 1: red / yellow when block k + 1 is occupied, and the detector of block k + 1 sits on the
+# NEXT Addon. So both signals of an Addon follow the detector of the next Addon (own block = that detector, next
+# block none), and every detector feeds one main signal and one distant signal. The first detector (block 1) only
+# goes backwards on LINK OUT (D1) to the previous board, whose last Addon needs it. The last Addon needs block 4, the
+# first block of the next board: it arrives on LINK IN (D0).
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
-    outs += [out("blockSignal", a, None, None, d, data=block_data(LAMP_D, LAMP_D, LAMP_A, k), lamps=COLORS,
-                 name=f"Main signal {k + 1}"),
-             out("blockSignal", None, b, c, None, data=block_data(LAMP_B, LAMP_B, LAMP_C, k, k + 1),
-                 lamps=(GREEN, YELLOW, GREEN, RED), name=f"Distant signal {k + 1}")]
+    outs += [out("blockSignal", a, None, None, d, data=block_data(LAMP_D, LAMP_D, LAMP_A, k + 1), lamps=COLORS,
+                 name=f"Main signal block {k + 2}"),
+             out("blockSignal", None, b, c, None, data=block_data(LAMP_B, LAMP_B, LAMP_C, k + 1),
+                 lamps=(GREEN, YELLOW, GREEN, RED), name=f"Distant signal block {k + 2}")]
 outs.append(out("singleSteady", D1, name="Block 1 occupied (LINK OUT)"))        # low while block 1 is occupied
 ins = [inp("latching", None, addon(0)[4], len(outs) - 1, name="Block 1 occupied")]   # absolute input: follows the detector
 ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)
@@ -363,15 +366,16 @@ save("block-signals-main-distant.json", board("Block main+dist", outs, ins))
 
 # Semaphore signals: combined posts with a main arm and a distant arm on servos; they follow the detectors.
 # The servos are on the servo connector of the Block Addon (A and B). Occupied = arm horizontal (90 degrees),
-# free = 45 degrees up (135). The main arm of post k follows block k; the distant arm of the same post announces the
-# main arm of the next post, so it follows block k + 1. The distant arm of post 3 needs block 4, the first block of
-# the next board: it arrives on LINK IN (D0). Block 1 goes backwards on LINK OUT (D1), as in the 3-colour example.
+# free = 45 degrees up (135). As in the main / distant example: the Addon on the boundary of block k and k + 1 has the
+# detector of block k, but its two arms belong to block k + 1, so both follow the detector of the NEXT Addon. The last
+# post needs block 4, the first block of the next board: it arrives on LINK IN (D0). Block 1 goes backwards on LINK
+# OUT (D1), as in the 3-colour example.
 ARM = 15                                            # ms per degree: a slow, real-looking move
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
-    outs += [out("servo", a, data=(90, 135, ARM, 0x80 | k), name=f"Main arm {k + 1}"),            # data[3]: follows input k
-             out("servo", b, data=(90, 135, ARM, 0x80 | (k + 1)), name=f"Distant arm {k + 1}")]  # ... the next block
+    outs += [out("servo", a, data=(90, 135, ARM, 0x80 | (k + 1)), name=f"Main arm block {k + 2}"),     # data[3]: follows input k + 1
+             out("servo", b, data=(90, 135, ARM, 0x80 | (k + 1)), name=f"Distant arm block {k + 2}")]
 outs.append(out("singleSteady", D1, name="Block 1 occupied (LINK OUT)"))        # low while block 1 is occupied
 ins = [inp("latching", None, addon(0)[4], 6, name="Block 1 occupied")]            # absolute input: follows the detector
 ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)

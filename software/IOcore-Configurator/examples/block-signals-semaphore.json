@@ -25,9 +25,9 @@
         90,
         135,
         15,
-        128
+        129
       ],
-      "name": "Main arm 1",
+      "name": "Main arm block 2",
       "index": 0
     },
     {
@@ -46,7 +46,7 @@
         15,
         129
       ],
-      "name": "Distant arm 1",
+      "name": "Distant arm block 2",
       "index": 1
     },
     {
@@ -63,9 +63,9 @@
         90,
         135,
         15,
-        129
+        130
       ],
-      "name": "Main arm 2",
+      "name": "Main arm block 3",
       "index": 2
     },
     {
@@ -84,7 +84,7 @@
         15,
         130
       ],
-      "name": "Distant arm 2",
+      "name": "Distant arm block 3",
       "index": 3
     },
     {
@@ -101,9 +101,9 @@
         90,
         135,
         15,
-        130
+        131
       ],
-      "name": "Main arm 3",
+      "name": "Main arm block 4",
       "index": 4
     },
     {
@@ -122,7 +122,7 @@
         15,
         131
       ],
-      "name": "Distant arm 3",
+      "name": "Distant arm block 4",
       "index": 5
     },
     {

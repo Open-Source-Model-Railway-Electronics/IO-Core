@@ -2988,36 +2988,49 @@ private slots:
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
             QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // D1 low = current: that board's LINK IN (D0) reads occupied; signal 1 red (D6)
         }
-        {   // main + distant signals: the distant signal announces the next main signal (next block)
+        {   // main + distant signals: the Addon between block k and k + 1 has the detector of block k (behind it),
+            // its signals belong to block k + 1 and follow the detector of the NEXT Addon
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-main-distant.json"));
-            QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);              // main 1: green (A on D3)
-            QTRY_VERIFY(sim.pin(5).level && !sim.pin(4).level);              // distant 1: green (C on D5)
-            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
-            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);              // distant 1 announces main 2: yellow (B on D4)
-            QVERIFY(sim.pin(3).level && !sim.pin(6).level);                 // main 1 stays green: its own block is free
-            QTRY_VERIFY(sim.pin(11).level);                                 // main 2: red (D of IDC 2 = P9 = D11)
-            QTRY_VERIFY(sim.pin(15).level == false);                        // distant 3 (B = P12 = A1): block 4 free, not yellow
-            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
-            QTRY_VERIFY(sim.pin(15).level && !sim.pin(16).level);            // distant 3: yellow (B = P12 = A1)
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);              // Addon 1: main green (A on D3), not red (D on D6)
+            QVERIFY(sim.pin(5).level && !sim.pin(4).level);                 // distant green (C on D5), not yellow (B on D4)
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
-            QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // LINK OUT (D1) low; main 1 red (D6)
+            QTRY_VERIFY(!sim.pin(1).level);                                 // only the board link sends it: LINK OUT (D1) low
+            QVERIFY(sim.pin(3).level && !sim.pin(6).level && sim.pin(5).level && !sim.pin(4).level);   // Addon 1 unchanged
+            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
+            QTRY_VERIFY(sim.pin(6).level && !sim.pin(3).level);              // Addon 1: main red
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);              // Addon 1: distant yellow
+            QVERIFY(sim.pin(8).level && !sim.pin(11).level);                // Addon 2 stays green (A on D8, D on D11)
+            sim.setPinLevel(18, false);                                     // block 3 occupied (SENSOR of IDC 3 = P15)
+            QTRY_VERIFY(sim.pin(11).level && !sim.pin(8).level);             // Addon 2: main red
+            QTRY_VERIFY(sim.pin(9).level && !sim.pin(10).level);             // Addon 2: distant yellow (B on D9)
+            QVERIFY(sim.pin(14).level && !sim.pin(17).level);               // Addon 3 stays green (A = P11 = A0)
+            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_VERIFY(sim.pin(17).level && !sim.pin(14).level);            // Addon 3: main red (D = P14)
+            QTRY_VERIFY(sim.pin(15).level && !sim.pin(16).level);            // Addon 3: distant yellow (B = P12)
         }
-        {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
+        {   // semaphore arms: both arms of an Addon follow the detector of the next Addon; free = 135, occupied = 90
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-semaphore.json"));
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 135, 3000);
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
+            QTRY_VERIFY(!sim.pin(1).level);                                 // only LINK OUT (D1) low
+            QCOMPARE(sim.servoPosition(0), 135);                            // the arms of Addon 1 do not follow block 1
+            QCOMPARE(sim.servoPosition(1), 135);
+            sim.setPinLevel(12, false);                                     // block 2 occupied: both arms of Addon 1 stop
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 90, 3000);
-            QCOMPARE(sim.servoPosition(1), 135);                            // its distant arm announces post 2: still clear
-            sim.setPinLevel(12, false);                                     // block 2 occupied: the distant arm of post 1 stops
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(1), 90, 3000);
-            QCOMPARE(sim.servoPosition(5), 135);                            // distant arm of post 3: block 4 is free
+            QCOMPARE(sim.servoPosition(2), 135);                            // Addon 2 still clear
+            sim.setPinLevel(18, false);                                     // block 3 occupied: both arms of Addon 2 stop
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(2), 90, 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(3), 90, 3000);
+            QCOMPARE(sim.servoPosition(4), 135);                            // Addon 3: block 4 is free
+            QCOMPARE(sim.servoPosition(5), 135);
             sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(4), 90, 3000);
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(5), 90, 3000);
-            QTRY_VERIFY(!sim.pin(1).level);                                 // block 1 occupied: LINK OUT (D1) low
         }
         {   // German crossing: yellow first, then red (the wait is skipped with the clock)
             SimulatedDevice sim;

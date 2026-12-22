@@ -930,20 +930,22 @@ def titles():
     T['block-signals-main-distant'] = ('IO-Core Basic: 3 blocks with a main signal (red / green) and a distant signal '
                                        '(yellow / green)', NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' The main signal uses '
                                        'lamps A (green) and D (red), the distant signal lamps B (yellow) and C (green). '
-                                       'The main signal follows the detector of its own Addon, the distant signal '
-                                       'announces the next main signal, so it follows the next block. The distant signal '
-                                       'of post 3 follows block 4, the first block of the next board: that board sends it '
-                                       'over its LINK OUT to LINK IN (D0) of this board. This board does the same for '
-                                       'block 1 on LINK OUT (D1, low while occupied) for the previous board. Two wires '
-                                       'each, either way round. The board link is off then: D0 / D1 are pins.')
+                                       'The detector of an Addon measures the block behind it (the track feed runs '
+                                       'through it), and the brake section (C) and stop section (D) are in that block. '
+                                       'The signals belong to the block ahead, so the main signal and the distant signal '
+                                       'of an Addon follow the detector of the next Addon. The signals of Addon 3 follow '
+                                       'block 4, the first block of the next board: that board sends it over its LINK OUT '
+                                       'to LINK IN (D0) of this board. The detector of Addon 1 (block 1) goes on LINK OUT '
+                                       '(D1, low while occupied) to the previous board. Two wires each, either way round. '
+                                       'The board link is off then: D0 / D1 are pins.')
     T['block-signals-semaphore'] = ('IO-Core Basic: 3 blocks with a main and a distant semaphore arm',
                                     NOTE_BLOCK + ' The two arms are servos on the servo header of the Block Addon '
                                     '(A = main arm, B = distant arm, 5 V from the board). Servo cable: orange = signal, red = 5V, brown = GND; '
-                                    'check the colours of your servo first. The main arm of a post follows its own block, '
-                                    'the distant arm announces the next post, so it follows the next block. The distant '
-                                    'arm of post 3 follows block 4, the first block of the next board: that board sends it '
-                                    'over its LINK OUT to LINK IN (D0) of this board. This board does the same for block 1 '
-                                    'on LINK OUT (D1, low while occupied) for the previous board. Two wires each, either '
+                                    'check the colours of your servo first. The detector of an Addon measures the block behind it. '
+                                    'Both arms belong to the block ahead, so they follow the detector of the next Addon. '
+                                    'The arms of post 3 follow block 4, the first block of the next board: that board sends it '
+                                    'over its LINK OUT to LINK IN (D0) of this board. The detector of Addon 1 (block 1) goes on '
+                                    'LINK OUT (D1, low while occupied) to the previous board. Two wires each, either '
                                     'way round. The board link is off then: D0 / D1 are pins.')
     return T
 

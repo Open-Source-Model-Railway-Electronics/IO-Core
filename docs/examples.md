@@ -96,8 +96,8 @@ The program warns you when a file asks for something the board cannot do. Pins a
 | `dcc-inputs-16-sequential` | The same with 16 inputs on DCC 1–16 | 1–16 | IO-Core Basic | – |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
 | `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on LINK IN (D0) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
-| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; the last distant signal looks at the next board | LINK IN (D0) | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
-| `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear; the last distant arm follows block 4 on LINK IN (D0), block 1 goes out on LINK OUT (D1) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; the last Addon looks at the next board | LINK IN (D0) | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
+| `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear; the arms of the last post follow block 4 on LINK IN (D0), block 1 goes out on LINK OUT (D1) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
 | `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [wiring](wiring/examples/servos-2-turnouts-joystick.png) |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [wiring](wiring/examples/routes-demo.png) |
@@ -593,26 +593,29 @@ one board. The complete wiring is in the [diagram of `block-signals-3-colour`](w
 Test it in **Simulate**: click a sensor to make its block occupied. A long train in two blocks gives red, red,
 yellow, green.
 
-**Main signals with distant signals:** a main signal with *Next block: none* shows red / green. Its detector is
-the one on its own Block Addon. A distant signal is a second block signal output on the same Addon. It
-announces the **next** main signal, so set *Own block* to the detector of its own Addon and *Next block* to the
-detector of the next Addon. The aspects are yellow / green. On the Block Addon, the distant signal uses lamps B
-(yellow) and C (green). The main signal uses A (green) and D (red). The distant signal of the last post needs the
-first block of the next board: it arrives on **LINK IN (D0)**, as in the 3-colour example, and block 1 goes on
-**LINK OUT (D1)**. See the [diagram of `block-signals-main-distant`](wiring/examples/block-signals-main-distant.png).
+**Main signals with distant signals:** a Block Addon sits on the boundary of two blocks. Its detector (SENSOR)
+measures the block **behind** it, because the track feed of that block runs through the detector. Its brake
+section (C) and stop section (D) are in that same block. Its main signal and distant signal belong to the block
+**ahead**, so they must follow the detector of the block ahead, and that one is on the **next** Addon. For both
+signals set *Own block* to the detector of the next Addon and *Next block* to *none*. The main signal shows red / green
+(lamps A and D), the distant signal yellow / green (lamps B and C). Every detector then feeds one main signal and one
+distant signal. The first detector (block 1) is only needed by the board before this one: it goes out on
+**LINK OUT (D1)**. The last Addon needs the first block of the next board: it arrives on **LINK IN (D0)**, as in the
+3-colour example. See the [diagram of `block-signals-main-distant`](wiring/examples/block-signals-main-distant.png).
 
 ---
 
 ## 18. Semaphore signals that follow the track
 
 **What it does:** a semaphore arm (a servo) goes to *stop* when its block is occupied. It goes back to *clear* when
-the block is free. A combined post with a main arm and a distant arm uses two servos. The main arm follows the
-block behind its post. The distant arm announces the main arm of the next post, so it follows the *next* block.
+the block is free. A combined post with a main arm and a distant arm uses two servos. A Block Addon sits on the
+boundary of two blocks and its detector measures the block behind it. Its two arms belong to the block ahead, so
+both follow the detector of the **next** Addon.
 
 **Wiring:** the two servos of a post (main arm and distant arm) go on the servo header of an IO-Core Block Addon.
-The same Addon also holds the detector. The distant arm of the last post needs the first block of the next board:
-it arrives on **LINK IN (D0)**, sent by the next board on its LINK OUT. The example sends its own block 1 on
-**LINK OUT (D1)** to the board before it. See the [diagram of `block-signals-semaphore`](wiring/examples/block-signals-semaphore.png).
+The same Addon also holds the detector of the block behind it. The arms of the last post need the first block of the
+next board: it arrives on **LINK IN (D0)**, sent by the next board on its LINK OUT. The example sends its own
+block 1 on **LINK OUT (D1)** to the board before it. See the [diagram of `block-signals-semaphore`](wiring/examples/block-signals-semaphore.png).
 
 **In the program:**
 
