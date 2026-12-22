@@ -22,7 +22,7 @@ SHOTS = {
   "follow-input":        ("joystick-motor-servo", ["--part", "inputs", "--tab", "inputs", "--select", "0", "--crop", "0,0,500,500"]),
   "PWM":                 ("joystick-motor-servo", ["--part", "outputs", "--select", "0", "--crop", "0,0,500,400"]),
   "servo-explained":     ("servo-decoder-8-unifrog", ["--part", "outputs", "--select", "0", "--crop", "0,0,500,640"]),
-  "detector-explained":  ("block-signals-3-colour", ["--part", "inputs", "--tab", "inputs", "--select", "0", "--crop", "0,0,500,300"]),
+  "detector-explained":  ("block-signals-3-colour", ["--part", "inputs", "--tab", "inputs", "--select", "1", "--crop", "0,0,500,300"]),   # input 2 = a plain Sensor
   "blockSignals_explained": ("block-signals-3-colour", ["--part", "outputs", "--select", "0", "--crop", "0,0,500,665"]),
   "analogInputs":        ("ladder-16-routes-a6-a7", ["--part", "inputs", "--tab", "inputs", "--select", "0", "--crop", "0,0,500,575"]),
   "joystick-canvas":     ("joystick-motor-servo", ["--tab", "inputs", "--select", "0", "--crop", "512,150,650,205"]),
