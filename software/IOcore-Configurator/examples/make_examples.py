@@ -329,14 +329,18 @@ def addon(k):
 
 
 # 3 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
-# Lamps A green, B yellow, D red. The boards hand their first block on to each other over the LINK terminals (D0 / D1
-# are pins then, so the board link is off): this board sends block 1 backwards on LINK OUT (D1) and gets block 4, the
-# first block of the next board, on LINK IN (D0).
+# Lamps A green, B yellow, D red. The Block Addon on the boundary of block k and block k + 1 has the detector of the
+# block BEHIND it (block k), but its signal belongs to block k + 1: own block = block k + 1, next block = block k + 2.
+# Both detectors sit on the following Addons. The boards hand their first block on to each other over the LINK
+# terminals (D0 / D1 are pins then, so the board link is off): this board sends block 1 backwards on LINK OUT (D1) and
+# gets block 4, the first block of the next board, on LINK IN (D0). The last signal has only block 4 (no block 5), so it
+# shows red / green.
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
-    outs.append(out("blockSignal", a, b, None, d, data=block_data(LAMP_D, LAMP_B, LAMP_A, k, k + 1),
-                    lamps=COLORS, name=f"Signal block {k + 1}"))
+    outs.append(out("blockSignal", a, b, None, d,
+                    data=block_data(LAMP_D, LAMP_B, LAMP_A, k + 1, k + 2 if k < 2 else None),
+                    lamps=COLORS, name=f"Signal block {k + 2}"))
 outs.append(out("singleSteady", D1, name="Block 1 occupied (LINK OUT)"))        # on while block 1 is occupied
 ins = [inp("latching", None, addon(0)[4], 3, name="Block 1 occupied")]            # absolute input: follows the detector
 ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)

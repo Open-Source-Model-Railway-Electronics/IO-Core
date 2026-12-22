@@ -945,7 +945,9 @@ detector pulls its pin to GND). On the next board, use a Sensor input on D0: low
 
 A **Block signal** output sets its own aspect from track occupancy, without DCC or an action. You choose:
 
-- **Own block:** the detector input of the block behind the signal.
+- **Own block:** the detector input of the block that the signal guards, the block ahead of the signal. A Block
+  Addon sits on the boundary of two blocks and its own detector measures the block *behind* it, so this is the
+  detector of the **next** Addon.
 - **Next block:** the detector input of the block after that, or *none*.
 - Three **aspects** (any combination of lamps, also flashing): *own block occupied*, *next block occupied* and
   *both free*.

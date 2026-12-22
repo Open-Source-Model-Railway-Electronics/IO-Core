@@ -25,31 +25,6 @@
         8,
         2,
         1,
-        16
-      ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#f8fafc",
-        "#ef4444"
-      ],
-      "name": "Signal block 1",
-      "index": 0
-    },
-    {
-      "type": "blockSignal",
-      "pinA": 8,
-      "pinB": 9,
-      "pinC": null,
-      "pinD": 11,
-      "relayA": null,
-      "relayB": null,
-      "relayC": null,
-      "state": 0,
-      "data": [
-        8,
-        2,
-        1,
         33
       ],
       "lampColors": [
@@ -59,14 +34,14 @@
         "#ef4444"
       ],
       "name": "Signal block 2",
-      "index": 1
+      "index": 0
     },
     {
       "type": "blockSignal",
-      "pinA": 14,
-      "pinB": 15,
+      "pinA": 8,
+      "pinB": 9,
       "pinC": null,
-      "pinD": 17,
+      "pinD": 11,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -84,6 +59,31 @@
         "#ef4444"
       ],
       "name": "Signal block 3",
+      "index": 1
+    },
+    {
+      "type": "blockSignal",
+      "pinA": 14,
+      "pinB": 15,
+      "pinC": null,
+      "pinD": 17,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        8,
+        2,
+        1,
+        51
+      ],
+      "lampColors": [
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
+      ],
+      "name": "Signal block 4",
       "index": 2
     },
     {

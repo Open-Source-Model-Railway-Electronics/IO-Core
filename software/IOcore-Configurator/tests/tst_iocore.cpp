@@ -2973,20 +2973,27 @@ private slots:
             sim.dccExtended(1, 2);                           // aspect 2: yellow (lamp B on D4)
             QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);
         }
-        {   // block signals: red = own block occupied, yellow = next block occupied, green = free
+        {   // block signals: the Addon between block k and k + 1 has the detector of block k (behind it), its signal
+            // guards block k + 1 (own block) and k + 2 (next block): red = own occupied, yellow = next occupied, green = free
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-3-colour.json"));
             QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);              // signal 1: green (A on D3), red (D on D6) off
-            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
-            QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);              // signal 1: yellow (B on D4)
-            QTRY_VERIFY(sim.pin(11).level);                                 // signal 2: red (D of IDC 2 = P9 = D11)
-            QTRY_VERIFY(sim.pin(14).level && !sim.pin(15).level);            // signal 3: green (A of IDC 3 = P11 = A0)
-            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
-            QTRY_VERIFY(sim.pin(15).level && !sim.pin(14).level);            // signal 3: yellow (B = P12 = A1)
-            QTRY_VERIFY(sim.pin(1).level);                                  // block 1 free: LINK OUT (D1) high = no current to the previous board
+            QVERIFY(sim.pin(1).level);                                      // block 1 free: LINK OUT (D1) high = no current to the previous board
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
-            QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // D1 low = current: that board's LINK IN (D0) reads occupied; signal 1 red (D6)
+            QTRY_VERIFY(!sim.pin(1).level);                                 // D1 low = current: that board's LINK IN (D0) reads occupied
+            QVERIFY(sim.pin(3).level && !sim.pin(6).level);                 // signal 1 guards block 2 and 3, not block 1
+            sim.setPinLevel(18, false);                                     // block 3 occupied (SENSOR of IDC 3 = P15)
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);              // signal 1: yellow (B on D4), next block occupied
+            QTRY_VERIFY(sim.pin(11).level && !sim.pin(8).level);             // signal 2: red (D of IDC 2 = P9 = D11)
+            QVERIFY(sim.pin(14).level && !sim.pin(17).level);               // signal 3: green (A of IDC 3 = P11 = A0), block 4 free
+            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
+            QTRY_VERIFY(sim.pin(6).level && !sim.pin(4).level);              // signal 1: red (D on D6)
+            sim.setPinLevel(18, true);                                      // block 3 free again
+            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_VERIFY(sim.pin(9).level && !sim.pin(11).level);             // signal 2: yellow (B on D9), block 4 is its next block
+            QTRY_VERIFY(sim.pin(17).level && !sim.pin(14).level);            // signal 3: red (D = P14 = A3): block 4 is its own block
+            QVERIFY(!sim.pin(15).level);                                    // signal 3 has no next block: never yellow
         }
         {   // main + distant signals: the Addon between block k and k + 1 has the detector of block k (behind it),
             // its signals belong to block k + 1 and follow the detector of the NEXT Addon

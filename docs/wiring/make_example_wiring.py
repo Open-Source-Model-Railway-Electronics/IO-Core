@@ -922,9 +922,11 @@ def titles():
                                   'Two Button Addons on P17 and P18; LINK OUT (TX, +5V) goes to LINK IN of the board '
                                   'that throws the turnouts. ' + NOTE_DCC)
     T['block-signals-3-colour'] = ('IO-Core Basic: 3 linked block signals (red / yellow / green) on 3 Block Addons',
-                                   NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' Signal 3 looks at the first block of the next '
-                                   'board: the next board sends it over its LINK OUT to LINK IN (D0) of this board. '
-                                   'This board does the same for block 1 on LINK OUT (D1, a Single steady output driven '
+                                   NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' The detector of an Addon measures the block '
+                                   'behind it, its signal belongs to the block ahead: signals 1 and 2 follow the detectors of '
+                                   'the next two Addons (red, yellow), signal 3 follows block 4, the first block of the next '
+                                   'board (red / green): the next board sends it over its LINK OUT to LINK IN (D0) of this '
+                                   'board. This board does the same for block 1 on LINK OUT (D1, a Single steady output driven '
                                    'by an Absolute input on detector 1, low while occupied) for the previous board. Two wires each, either way round, no '
                                    'common GND needed. The board link is off then: D0 / D1 are pins.')
     T['block-signals-main-distant'] = ('IO-Core Basic: 3 blocks with a main signal (red / green) and a distant signal '

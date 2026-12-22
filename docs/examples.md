@@ -571,23 +571,27 @@ red and the one before that to yellow. The rest stays green. This is like the Du
 **You need:** one occupancy detector per block (a current detector with an optocoupler output, or an IR / reed
 sensor) and three-lamp signals with a common +.
 
-**Wiring:** use one IO-Core Block Addon per block. Connect each Addon to its own IDC header of the IO-Core Basic with
-a flat cable. The five ports of a header are lamp A, B, C, D and the detector. That makes room for **3 blocks** on
-one board. The complete wiring is in the [diagram of `block-signals-3-colour`](wiring/examples/block-signals-3-colour.png).
+**Wiring:** use one IO-Core Block Addon per signal. Connect each Addon to its own IDC header of the IO-Core Basic with
+a flat cable. The five ports of a header are lamp A, B, C, D and the detector. That makes room for **3 Addons** on
+one board. An Addon sits on the boundary of two blocks. Its detector measures the block **behind** it (the track feed
+of that block runs through the detector), and its signal belongs to the block **ahead**. The complete wiring is in the
+[diagram of `block-signals-3-colour`](wiring/examples/block-signals-3-colour.png).
 
-**In the program**, for 3 blocks (or open the example `block-signals-3-colour`):
+**In the program**, for 3 Addons (or open the example `block-signals-3-colour`):
 
 1. Inputs 1–3: set **Function: Sensor (occupancy)**, one per detector. This is the SENSOR pin of the Addon: P5, P10
    and P15.
 2. Outputs 1–3: choose type **Block signal**. Put the lamps on pins A (green), B (yellow) and D (red) of the same
-   header (P1, P2, P4 for block 1; P6, P7, P9 for block 2; P11, P12, P14 for block 3).
-3. For signal *n*, set **Own block** = sensor *n* and **Next block** = sensor *n + 1*. The aspects are *own
-   occupied* = red, *next occupied* = yellow and *both free* = green.
-4. For the last signal, set **Next block** to the first block of the next board, or to *none*. In the example this
-   is input 4, a Sensor on **LINK IN (D0)**. The next board sends its first detector over **LINK OUT (D1)**: an
-   Absolute input on the detector drives a Single steady output on D1, which is low while the block is occupied.
-   The example does the same for its own block 1, for the board before it. Connect the boards with two wires, LINK
-   OUT to LINK IN. D0 / D1 are pins then, so the board link is off. See *Block signals* in the
+   header (P1, P2, P4 for Addon 1; P6, P7, P9 for Addon 2; P11, P12, P14 for Addon 3).
+3. The signal of Addon *n* guards the block ahead, so set **Own block** = sensor *n + 1* (the detector of the next
+   Addon) and **Next block** = sensor *n + 2*. The aspects are *own occupied* = red, *next occupied* = yellow and
+   *both free* = green.
+4. The last Addon needs a detector from the next board. In the example this is input 4, a Sensor on **LINK IN (D0)**.
+   It is the **Own block** of signal 3, which has no *Next block* here, so it shows red / green only. The next board
+   sends its first detector over **LINK OUT (D1)**: an Absolute input on the detector drives a Single steady output on
+   D1, which is low while the block is occupied. The example does the same with input 1 (P5, block 1), for the
+   board before it: that is where the signal of the last Addon needs it. Connect the boards with two wires, LINK OUT
+   to LINK IN. D0 / D1 are pins then, so the board link is off. See *Block signals* in the
    [manual](Manual.md#block-signals).
 
 Test it in **Simulate**: click a sensor to make its block occupied. A long train in two blocks gives red, red,
