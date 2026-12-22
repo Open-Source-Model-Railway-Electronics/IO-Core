@@ -92,8 +92,8 @@ P17 (A6).
 - [x] Help texts no longer assume a Nano: `output.link`, `board.config`, `board.bluetooth`, `input.pin` (2026-12-20).
 - [x] TX / RX as pins without a board setting: an input or output on D0 / D1 makes them pins, the program sets the flag
       itself; on IO-Core Basic and Power-Core they are *LINK IN* (input only) and *LINK OUT* (output only) (2026-12-22).
-- [ ] Block hand-over example `block-signals-3-colour`: block 4 still uses P17 (analog); redo it with LINK IN (D0)
-      and the wiring diagram (`docs/wiring/make_example_wiring.py`).
+- [x] Block hand-over example `block-signals-3-colour`: block 4 now arrives on LINK IN (D0), with a new wiring diagram
+      and a simulator test (2026-12-22).
 - [ ] NX-Editor: an English interface.
 - [ ] Translations: later (English only for now).
 

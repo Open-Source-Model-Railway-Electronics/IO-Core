@@ -352,14 +352,9 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": null,
+      "pin": 0,
       "output": 0,
       "route": [],
-      "analog": {
-        "mode": "below",
-        "channel": 6,
-        "threshold": 512
-      },
       "name": "Block 4 (next board) occupied",
       "index": 3
     },

@@ -95,7 +95,7 @@ The program warns you when a file asks for something the board cannot do. Pins a
 | `dcc-inputs-8-sequential` | 8 inputs on DCC 1–8, input *k* drives output *k*, with the board setting **teach the address**: teach the first address with the config button and the other seven follow. For your own outputs: the decoder files above have their inputs already. For importing: tick **Inputs** (and **Board settings** for the teach option; that also sets the board type to IO-Core Basic) | 1–8 | IO-Core Basic | – |
 | `dcc-inputs-16-sequential` | The same with 16 inputs on DCC 1–16 | 1–16 | IO-Core Basic | – |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
-| `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on P17 | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
+| `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on LINK IN (D0) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; blocks not linked | – | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
 | `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
@@ -583,8 +583,11 @@ one board. The complete wiring is in the [diagram of `block-signals-3-colour`](w
    header (P1, P2, P4 for block 1; P6, P7, P9 for block 2; P11, P12, P14 for block 3).
 3. For signal *n*, set **Own block** = sensor *n* and **Next block** = sensor *n + 1*. The aspects are *own
    occupied* = red, *next occupied* = yellow and *both free* = green.
-4. For the last signal, set **Next block** to the first block of the next board, or to *none*. See *Block signals*
-   in the [manual](Manual.md#block-signals).
+4. For the last signal, set **Next block** to the first block of the next board, or to *none*. In the example this
+   is input 4, a Sensor on **LINK IN (D0)**. The next board sends its detector over **LINK OUT (D1)**: a Single
+   steady output that is on while its block is occupied. Connect the two boards with two wires, LINK OUT to
+   LINK IN. D0 / D1 are pins then, so the board link is off. See *Block signals* in the
+   [manual](Manual.md#block-signals).
 
 Test it in **Simulate**: click a sensor to make its block occupied. A long train in two blocks gives red, red,
 yellow, green.

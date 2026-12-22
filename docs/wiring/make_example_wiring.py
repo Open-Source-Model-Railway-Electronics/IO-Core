@@ -448,6 +448,9 @@ def block_units(bd):
             raise SystemExit('%s: %s is not drawn on a Block Addon' % (bd.name, o['type']))
     rest = []
     for i in ins:
+        if i.get('pin') == 0:                               # D0 = the LINK IN terminal: the sending board is drawn
+            bd.link_in = True
+            continue
         p = pnum(i['pin']) if i.get('pin') is not None else None
         if i['type'] == 'sensor' and p is not None and p % 5 == 0 and (p - 1) // 5 in heads:
             bd.used.add(p)
@@ -917,8 +920,10 @@ def titles():
                                   'Two Button Addons on P17 and P18; LINK OUT (TX, +5V) goes to LINK IN of the board '
                                   'that throws the turnouts. ' + NOTE_DCC)
     T['block-signals-3-colour'] = ('IO-Core Basic: 3 linked block signals (red / yellow / green) on 3 Block Addons',
-                                   NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' Block 3 looks at the first block of the next '
-                                   'board: the detector on P17 stands for it (its detector output, occupied = low).')
+                                   NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' Signal 3 looks at the first block of the next '
+                                   'board: the next board sends it over LINK OUT (D1, a Single steady output that is on '
+                                   'while its block is occupied) to LINK IN (D0) of this board: two wires, either way '
+                                   'round, no common GND needed.')
     T['block-signals-main-distant'] = ('IO-Core Basic: 3 blocks with a main signal (red / green) and a distant signal '
                                        '(yellow / green)', NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' The main signal uses '
                                        'lamps A (green) and D (red), the distant signal lamps B (yellow) and C (green).')

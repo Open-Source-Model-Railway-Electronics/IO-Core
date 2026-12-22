@@ -2981,6 +2981,9 @@ private slots:
             sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
             QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);              // signal 1: yellow (B on D4)
             QTRY_VERIFY(sim.pin(11).level);                                 // signal 2: red (D of IDC 2 = P9 = D11)
+            QTRY_VERIFY(sim.pin(14).level && !sim.pin(15).level);            // signal 3: green (A of IDC 3 = P11 = A0)
+            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_VERIFY(sim.pin(15).level && !sim.pin(14).level);            // signal 3: yellow (B = P12 = A1)
         }
         {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
             SimulatedDevice sim;

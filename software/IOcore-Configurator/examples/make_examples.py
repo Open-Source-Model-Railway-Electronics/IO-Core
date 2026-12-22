@@ -329,14 +329,14 @@ def addon(k):
 
 
 # 3 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
-# Lamps A green, B yellow, D red. Block 4 is the first block of the next board, on A6 (occupied = below 512).
+# Lamps A green, B yellow, D red. Block 4 is the first block of the next board: its detector arrives on the
+# LINK IN terminal (D0, through an optocoupler), sent by a Single steady output on LINK OUT (D1) of that board.
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
     outs.append(out("blockSignal", a, b, None, d, data=block_data(LAMP_D, LAMP_B, LAMP_A, k, k + 1),
                     lamps=COLORS, name=f"Signal block {k + 1}"))
-ins = detectors([addon(k)[4] for k in range(3)]) + [inp("sensor", None, None, name="Block 4 (next board) occupied",
-                                                       analog={"mode": "below", "channel": 6, "threshold": 512})]
+ins = detectors([addon(k)[4] for k in range(3)]) + [inp("sensor", None, 0, name="Block 4 (next board) occupied")]
 save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
 
 # Main signals (A green, D red) with their distant signals (B yellow, C green), blocks not linked:
