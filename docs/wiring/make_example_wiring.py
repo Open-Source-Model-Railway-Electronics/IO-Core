@@ -933,7 +933,12 @@ def titles():
     T['block-signals-semaphore'] = ('IO-Core Basic: 3 blocks with a main and a distant semaphore arm',
                                     NOTE_BLOCK + ' The two arms are servos on the servo header of the Block Addon '
                                     '(A = main arm, B = distant arm, 5 V from the board). Servo cable: orange = signal, red = 5V, brown = GND; '
-                                    'check the colours of your servo first.')
+                                    'check the colours of your servo first. The main arm of a post follows its own block, '
+                                    'the distant arm announces the next post, so it follows the next block. The distant '
+                                    'arm of post 3 follows block 4, the first block of the next board: that board sends it '
+                                    'over its LINK OUT to LINK IN (D0) of this board. This board does the same for block 1 '
+                                    'on LINK OUT (D1, low while occupied) for the previous board. Two wires each, either '
+                                    'way round. The board link is off then: D0 / D1 are pins.')
     return T
 
 

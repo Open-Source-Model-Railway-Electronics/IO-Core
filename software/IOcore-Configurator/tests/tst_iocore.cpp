@@ -2995,7 +2995,13 @@ private slots:
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 135, 3000);
             sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 90, 3000);
-            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(1), 90, 3000);       // and its distant arm
+            QCOMPARE(sim.servoPosition(1), 135);                            // its distant arm announces post 2: still clear
+            sim.setPinLevel(12, false);                                     // block 2 occupied: the distant arm of post 1 stops
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(1), 90, 3000);
+            QCOMPARE(sim.servoPosition(5), 135);                            // distant arm of post 3: block 4 is free
+            sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(5), 90, 3000);
+            QTRY_VERIFY(!sim.pin(1).level);                                 // block 1 occupied: LINK OUT (D1) low
         }
         {   // German crossing: yellow first, then red (the wait is skipped with the clock)
             SimulatedDevice sim;

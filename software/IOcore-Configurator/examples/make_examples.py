@@ -354,17 +354,22 @@ for k in range(3):
                  lamps=(GREEN, YELLOW, GREEN, RED), name=f"Distant signal {k + 1}")]
 save("block-signals-main-distant.json", board("Block main+dist", outs, detectors([addon(k)[4] for k in range(3)])))
 
-# Semaphore signals: a main arm and a distant arm per block on servos; they follow the detector.
+# Semaphore signals: combined posts with a main arm and a distant arm on servos; they follow the detectors.
 # The servos are on the servo connector of the Block Addon (A and B). Occupied = arm horizontal (90 degrees),
-# free = 45 degrees up (135).
+# free = 45 degrees up (135). The main arm of post k follows block k; the distant arm of the same post announces the
+# main arm of the next post, so it follows block k + 1. The distant arm of post 3 needs block 4, the first block of
+# the next board: it arrives on LINK IN (D0). Block 1 goes backwards on LINK OUT (D1), as in the 3-colour example.
 ARM = 15                                            # ms per degree: a slow, real-looking move
 outs = []
 for k in range(3):
     a, b, c, d, s = addon(k)
-    follows = 0x80 | k                              # data[3]: follows detector input k
-    outs += [out("servo", a, data=(90, 135, ARM, follows), name=f"Main arm {k + 1}"),
-             out("servo", b, data=(90, 135, ARM, follows), name=f"Distant arm {k + 1}")]
-save("block-signals-semaphore.json", board("Semaphores", outs, detectors([addon(k)[4] for k in range(3)])))
+    outs += [out("servo", a, data=(90, 135, ARM, 0x80 | k), name=f"Main arm {k + 1}"),            # data[3]: follows input k
+             out("servo", b, data=(90, 135, ARM, 0x80 | (k + 1)), name=f"Distant arm {k + 1}")]  # ... the next block
+outs.append(out("singleSteady", D1, name="Block 1 occupied (LINK OUT)"))        # low while block 1 is occupied
+ins = [inp("latching", None, addon(0)[4], 6, name="Block 1 occupied")]            # absolute input: follows the detector
+ins += detectors([addon(k)[4] for k in range(1, 3)], first=2)
+ins += [inp("sensor", None, 0, name="Block 4 (next board) occupied")]            # D0 = LINK IN
+save("block-signals-semaphore.json", board("Semaphores", outs, ins))
 
 # ── A bit of everything on the IO-Core Basic: servo turnouts, a signal, a lamp and a crane, with two routes ─
 save("routes-demo.json", board("Actions demo",

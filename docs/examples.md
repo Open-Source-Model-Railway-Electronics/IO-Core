@@ -97,7 +97,7 @@ The program warns you when a file asks for something the board cannot do. Pins a
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
 | `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on LINK IN (D0) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; blocks not linked | – | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
-| `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
+| `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear; the last distant arm follows block 4 on LINK IN (D0), block 1 goes out on LINK OUT (D1) | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
 | `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [wiring](wiring/examples/servos-2-turnouts-joystick.png) |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [wiring](wiring/examples/routes-demo.png) |
@@ -603,10 +603,13 @@ D (red). See the [diagram of `block-signals-main-distant`](wiring/examples/block
 ## 18. Semaphore signals that follow the track
 
 **What it does:** a semaphore arm (a servo) goes to *stop* when its block is occupied. It goes back to *clear* when
-the block is free. A combined post with a main arm and a distant arm uses two servos.
+the block is free. A combined post with a main arm and a distant arm uses two servos. The main arm follows the
+block behind its post. The distant arm announces the main arm of the next post, so it follows the *next* block.
 
 **Wiring:** the two servos of a post (main arm and distant arm) go on the servo header of an IO-Core Block Addon.
-The same Addon also holds the detector. See the [diagram of `block-signals-semaphore`](wiring/examples/block-signals-semaphore.png).
+The same Addon also holds the detector. The distant arm of the last post needs the first block of the next board:
+it arrives on **LINK IN (D0)**, sent by the next board on its LINK OUT. The example sends its own block 1 on
+**LINK OUT (D1)** to the board before it. See the [diagram of `block-signals-semaphore`](wiring/examples/block-signals-semaphore.png).
 
 **In the program:**
 
