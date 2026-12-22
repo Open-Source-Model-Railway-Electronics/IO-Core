@@ -557,6 +557,7 @@ void MainWindow::updateLearnState()
 
 void MainWindow::userEdited()
 {
+    syncSerialPins();
     for (int i = 0; i < NumOutputs; ++i) if (m_edit.outputs[i] != m_shadow.outputs[i]) m_outTouched[i] = true;
     for (int i = 0; i < NumInputs; ++i)  if (m_edit.inputs[i]  != m_shadow.inputs[i])  m_inTouched[i]  = true;
     m_shadow = m_edit;
@@ -671,7 +672,7 @@ void MainWindow::updateInputEditorLimits()
 void MainWindow::setBoardType(int type)
 {
     Gpio::setBoardType(quint8(type));
-    boardOptions().serialPinsAsIO = m_edit.board.serialPins;   // D0/D1 in the pin lists or not
+    syncSerialPins();
     m_edit.board.type = boardOptions().type;           // unknown = Nano
     QSettings().setValue(QStringLiteral("board/type"), boardTypeKey(m_edit.board.type));   // the key: values may change
     m_inEd->setTimingEnabled(m_edit.board.timing);
@@ -1230,7 +1231,7 @@ void MainWindow::writeAllToBoard()
     m_outTouched.fill(true);
     m_inTouched.fill(true);
     if (m_link->caps().boardSettings)
-        m_link->writeBoard(m_edit.board);
+        writeBoardSettings();
     m_liveTried.clear();
     writeDirty(false);
 }
@@ -1247,6 +1248,13 @@ void MainWindow::writeDirty(bool live)
     // afterwards (it cannot store it), the item is not sent again until the user edits again:
     // otherwise the GUI would write the same thing forever.
     QStringList refused;
+    syncSerialPins();
+    if (m_link->caps().boardSettings && m_edit.board.serialPins != m_dev.board.serialPins && !m_liveTried.contains(200))
+    {
+        m_liveTried.insert(200);                          // once per edit: an old board may refuse it
+        m_link->writeBoard(m_edit.board);
+        m_link->readBoard();
+    }
     for (int i = 0; i < NumInputs; ++i)
         if (inputDirty(i))
         {
@@ -1312,7 +1320,7 @@ void MainWindow::applyPresetNow(const QString &path, bool clearNames)
     {
         setBoardType(file.board.board.type);
         if (m_link->isReady() && m_link->caps().boardSettings)
-            m_link->writeBoard(m_edit.board);
+            writeBoardSettings();
     }
     const BoardConfig &p = file.board;
     for (int i = 0; i < NumOutputs; ++i)
@@ -1393,7 +1401,7 @@ bool MainWindow::loadFile(const QString &path)
             == QMessageBox::Yes)
         {
             if (m_link->caps().boardSettings)
-                m_link->writeBoard(m_edit.board);
+                writeBoardSettings();
             m_liveTimer->start();
         }
     }
@@ -1723,7 +1731,7 @@ bool MainWindow::importParts(const QString &path, int sections, bool sameNumbers
         m_edit.board.name = name;
         setBoardType(m_edit.board.type);
         if (m_link->isReady() && m_link->caps().boardSettings)
-            m_link->writeBoard(m_edit.board);
+            writeBoardSettings();
     }
     // one edit: refreshed, sent to a connected board, the file is dirty
     showOutput(m_outEd->index());
@@ -1897,6 +1905,7 @@ void MainWindow::refreshRows()
 
 void MainWindow::refreshAll()
 {
+    syncSerialPins();
     refreshRows();
     m_inEd->setOutputs(outputNames(), outputConfigs());
     refreshWarnings();
@@ -2013,6 +2022,8 @@ QStringList MainWindow::outputWarnings(int i) const
     const QString board = outputBoardProblem(m_edit.board.type, c);   // Power-Core: no servo, sound, light effect
     if (!board.isEmpty())
         w << board;
+    if (c.type == BoardLink && m_edit.board.serialPins)
+        w << tr("The board link is off while D0 / D1 are used as pins: the board closes its serial port after start-up.");
     if (c.type == SoundEffect && m_link->isOpen() && !m_simulating && m_link->caps().known && !m_link->caps().analogSound)
         w << tr("The firmware on this board has no sound effect output yet: update the firmware (Board > Flash firmware).");
     if (info.needsPwm || c.type == Pwm)
@@ -2090,15 +2101,12 @@ QStringList MainWindow::inputWarnings(int i) const
     return w;
 }
 
-// D0/D1: pins only with the board setting (then only without a PC); otherwise the serial line
+// D0/D1 as a pin: the board closes its serial port 5 s after power-up (no GUI), so the board link is off then
 static QString serialPinNote()
 {
-    if (boardOptions().serialPinsAsIO)
-        return QCoreApplication::translate("MainWindow", "D0/D1 work as pins only when no PC is connected (5 s after "
-                                                         "power-up without the program). In the simulator they always work.");
-    return QCoreApplication::translate("MainWindow", "D0/D1 are the serial line (GUI, board link, DFPlayer, Bluetooth) "
-                                                     "and cannot be used as a pin: choose another pin, or switch on "
-                                                     "'D0 / D1 as inputs and outputs' in the board settings.");
+    return QCoreApplication::translate("MainWindow", "D0/D1 work as pins only when no PC is connected (5 s after "
+                                                     "power-up without the program), and then the board link is off. "
+                                                     "In the simulator they always work.");
 }
 
 QString MainWindow::outputNote(int i) const
@@ -2549,6 +2557,21 @@ void MainWindow::onBoardReceived(const BoardSettings &b)
     refreshAll();
 }
 
+// TX / RX are pins when an input or output uses them: the board then keeps its serial port closed after the start-up
+// window. Nothing to set: the pins in use decide (BoardConfig::usesSerialPins).
+void MainWindow::syncSerialPins()
+{
+    const bool pins = m_edit.usesSerialPins();
+    m_edit.board.serialPins       = pins;
+    boardOptions().serialPinsAsIO = pins;
+}
+
+void MainWindow::writeBoardSettings()
+{
+    syncSerialPins();
+    m_link->writeBoard(m_edit.board);
+}
+
 void MainWindow::saveBoardFile()
 {
     const QString name = m_edit.board.name;
@@ -2628,7 +2651,7 @@ void MainWindow::askBoardName()
         return;
     m_edit.board.name = name;
     m_dev.board.name  = name;
-    m_link->writeBoard(m_edit.board);
+    writeBoardSettings();
     onBoardReceived(m_edit.board);
     markFileDirty();
 }
@@ -2677,12 +2700,6 @@ void MainWindow::editBoardSettings()
     form->addRow(tr("Wait time per step"), delay);
     form->addRow(tr("Action interlocking"), interlock);
     form->addRow(tr("Block signals flash at"), blink);
-    auto *serialIo = new QCheckBox(tr("D0 / D1 as inputs and outputs (no board link)"));
-    serialIo->setObjectName(QStringLiteral("serialPinsAsIO"));
-    serialIo->setChecked(m_edit.board.serialPins);
-    serialIo->setToolTip(tr("Without a PC, D0 and D1 are then normal pins, e.g. to pass a detector to the next "
-                            "board. The board link is off."));
-    form->addRow(QString(), serialIo);
     auto *learn = new QCheckBox(tr("Teach the DCC address with the config button"));
     learn->setObjectName(QStringLiteral("learnAddress"));
     learn->setChecked(m_edit.board.learnAddress);
@@ -2697,11 +2714,9 @@ void MainWindow::editBoardSettings()
                           "accessory addresses 4 off: the address received from the track plus 4 is the address "
                           "of the inputs. Or set the Z21 to the RCN-213 addressing mode and leave this off."));
     form->addRow(QString(), offset);
-    if (isPortBoard(boardOptions().type))    // no D0/D1 on its terminals
-        serialIo->hide();
     if (Ui::level() < Ui::Advanced)          // Beginner: name and board type only (the rest is kept as it is)
         for (QWidget *w : { static_cast<QWidget *>(timing), static_cast<QWidget *>(delay), static_cast<QWidget *>(interlock),
-                            static_cast<QWidget *>(blink), static_cast<QWidget *>(serialIo), static_cast<QWidget *>(learn),
+                            static_cast<QWidget *>(blink), static_cast<QWidget *>(learn),
                             static_cast<QWidget *>(offset) })
         {
             w->hide();
@@ -2731,7 +2746,6 @@ void MainWindow::editBoardSettings()
     b.delay     = quint8(qRound(delay->value() * 10));
     b.interlock = quint8(interlock->currentIndex());
     b.blockBlink = BoardSettings::blockBlinkFromHz(blink->value());
-    b.serialPins = serialIo->isChecked();
     b.learnAddress = learn->isChecked();
     b.rocoOffset = offset->isChecked();
     if (b.learnAddress && !m_edit.board.learnAddress)
@@ -2748,6 +2762,8 @@ void MainWindow::editBoardSettings()
             dropRouteAddresses(m_edit);
     }
     m_edit.board = b;
+    syncSerialPins();
+    b.serialPins = m_edit.board.serialPins;
     updateLearnState();
     setBoardType(b.type);
     m_inEd->setTimingEnabled(b.timing);

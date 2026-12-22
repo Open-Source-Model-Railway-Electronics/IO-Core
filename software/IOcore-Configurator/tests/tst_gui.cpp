@@ -1724,8 +1724,9 @@ private slots:
                 QCOMPARE(c->count(), int(BoardTypeCount));
         chooseBoardType(w, BoardIOcoreBasic);
         QVERIFY(items(inPin).contains(20) && items(inPin).contains(21) && !items(inPin).contains(13)
-                && !items(inPin).contains(2) && !items(inPin).contains(0));   // P17 / P18; reserved pins never
-        QVERIFY(!items(pinA).contains(20) && !items(pinA).contains(21) && !items(pinA).contains(0));   // A6 / A7: inputs only
+                && !items(inPin).contains(2) && items(inPin).contains(0) && !items(inPin).contains(1));   // P17 / P18, LINK IN; reserved pins never
+        QVERIFY(!items(pinA).contains(20) && !items(pinA).contains(21) && !items(pinA).contains(0)
+                && items(pinA).contains(1));                  // A6 / A7: inputs only; LINK IN: input only, LINK OUT: output
         QVERIFY(inPin->itemText(inPin->findData(21)).startsWith(QLatin1String("P18 (A7)")));
         QVERIFY(pinA->itemText(pinA->findData(3)).startsWith(QLatin1String("P1 (D3)")));
         chooseBoardType(w, BoardNano);
@@ -1763,13 +1764,13 @@ private slots:
             QVERIFY(!offered(type).contains(t));
         for (quint8 t : { SingleSteady, SinglePulse, SingleFlashing, DoublePulse, Pwm, FourToneSignal, BoardLink })
             QVERIFY(offered(type).contains(t));
-        QList<int> ports { int(PinNA) };
+        QList<int> ports { int(PinNA), 1 };                  // LINK OUT (D1) is an output too
         for (int p = 3; p <= 12; ++p) ports << p;
         for (int p = 14; p <= 19; ++p) ports << p;
         QCOMPARE(items(pinA), ports);
         // inputs: only P18, as a button or resistor-ladder buttons; no sensor
-        QCOMPARE(items(inPin), (QList<int>{ int(PinNA), 21 }));
-        QVERIFY(inPin->itemText(1).startsWith(QLatin1String("P18 (A7)")));
+        QCOMPARE(items(inPin), (QList<int>{ int(PinNA), 0, 21 }));      // LINK IN (D0) and P18
+        QVERIFY(inPin->itemText(inPin->findData(21)).startsWith(QLatin1String("P18 (A7)")));
         QVERIFY(!offered(fn).contains(3));                   // Sensor
         QCOMPARE(offered(readAs), (QList<int>{ int(AnalogNone), int(AnalogAt) }));
 
@@ -1926,6 +1927,61 @@ private slots:
         }
     }
 
+    // TX / RX: no board setting. An input or output on D0 / D1 makes them pins; the flag follows the pins in use,
+    // also on a connected board. The IO-Core Basic has them on its LINK terminals: RX only as input, TX only as output.
+    void serialPinsFollowThePinsInUse()
+    {
+        Ui::setLevel(Ui::Expert);
+        MainWindow w;
+        auto *link = w.findChild<DeviceLink *>();
+        link->drainMs = 3;
+        w.resize(1320, 900);
+        w.show();
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        QVERIFY(!view->board().board.serialPins);
+        OutputConfig lamp = view->board().outputs[0];
+        lamp.type = SingleSteady; lamp.pinA = 1;                           // D1 (TX) as an output
+        emit w.findChild<OutputEditor *>()->changed(0, lamp);
+        QVERIFY(view->board().board.serialPins);
+        w.setMode(MainWindow::ModeSimulate);
+        QTRY_VERIFY_WITH_TIMEOUT(view->liveMode(), 5000);
+        auto *sim = w.findChild<SimulatedDevice *>();
+        QVERIFY(sim);
+        QTRY_VERIFY_WITH_TIMEOUT(sim->board().serialPins, 3000);           // sent to the board
+        lamp.pinA = 3;                                                     // back to a normal pin
+        emit w.findChild<OutputEditor *>()->changed(0, lamp);
+        QVERIFY(!view->board().board.serialPins);
+        QTRY_VERIFY_WITH_TIMEOUT(!sim->board().serialPins, 3000);
+        w.setMode(MainWindow::ModeConfigure);
+    }
+
+    void serialPinsOnTheLinkTerminals()
+    {
+        Ui::setLevel(Ui::Advanced);
+        QTemporaryDir dir;
+        const struct { quint8 board; bool d0Out, d1Out, d0In, d1In; } rows[] = {
+            { BoardDccNext,     false, false, false, false },     // no D0 / D1 on its terminals
+            { BoardIOcoreBasic, false, true,  true,  false },     // LINK IN (RX): input; LINK OUT (TX): output
+            { BoardPowerCore,   false, true,  true,  false },
+            { BoardNano,        true,  true,  true,  true  },     // last: the board type is remembered for the next window
+        };
+        for (const auto &r : rows)
+        {
+            BoardConfig bc; bc.board.type = r.board;
+            MainWindow w;
+            w.resize(1320, 900);
+            w.show();
+            QVERIFY(w.loadFile(writeBoard(dir, "b.json", bc)));
+            QComboBox *outPin = comboWith(w.findChild<OutputEditor *>(), trGpio("—  not used"));
+            QComboBox *inPin  = comboWith(w.findChild<InputEditor *>(), trGpio("—  not used"));
+            QVERIFY2(outPin && inPin, qPrintable(QString::number(r.board)));
+            QCOMPARE(offered(outPin).contains(0), r.d0Out);  QCOMPARE(offered(outPin).contains(1), r.d1Out);
+            QCOMPARE(offered(inPin).contains(0),  r.d0In);   QCOMPARE(offered(inPin).contains(1),  r.d1In);
+            if (r.board == BoardIOcoreBasic)
+                QVERIFY(outPin->itemText(outPin->findData(1)).startsWith(QLatin1String("LINK OUT")));
+        }
+    }
+
     void levelsOfferWhatTheyShould()
     {
         Ui::setLevel(Ui::Beginner);
@@ -1998,7 +2054,7 @@ private slots:
         QVERIFY(offered(type).contains(FourToneSignal) && offered(type).contains(Pwm) && offered(type).contains(SoundEffect)
                 && offered(type).contains(LightEffect));
         QVERIFY(!offered(fn).contains(3));
-        QVERIFY(!offered(pinA).contains(0) && !offered(pinA).contains(1));   // D0/D1: never a pin
+        QVERIFY(offered(pinA).contains(0) && offered(pinA).contains(1));     // D0/D1 (TX / RX) are pins from Advanced on
         QVERIFY(frogBox->isVisibleTo(oed));
         QVERIFY(readAs->isVisibleTo(ied));
         QVERIFY(startsOn->isVisibleTo(ied));
@@ -2041,7 +2097,7 @@ private slots:
         };
         QCOMPARE(boardSettingsRows(), 2);                    // name, board type
         advanced->trigger();
-        QCOMPARE(boardSettingsRows(), 9);                    // + own wait time, wait time, interlocking, blink, D0/D1 as pins, learn address, offset
+        QCOMPARE(boardSettingsRows(), 8);                    // + own wait time, wait time, interlocking, blink, learn address, offset
     }
 
     void learnedAddressesInTheWindow()

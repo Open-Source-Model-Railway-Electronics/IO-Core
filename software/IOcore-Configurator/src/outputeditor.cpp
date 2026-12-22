@@ -702,11 +702,12 @@ void OutputEditor::updateVisibility()
 
 void OutputEditor::applyLevel()
 {
+    for (auto *c : m_pins)   Ui::offerItems(c, Ui::pinOfferedAtLevel);
+    for (auto *c : m_relays) Ui::offerItems(c, Ui::pinOfferedAtLevel);
     Ui::offerItems(m_type, [](int t) {
         return Ui::outputTypeLevel(quint8(t)) <= Ui::level()
             && outputTypeOnBoard(boardOptions().type, quint8(t))                   // Power-Core: no servo, sound, light effect
-            && !((t == SoundEffect || t == BoardLink) && boardOptions().dccNext)    // a DCCnext has no D1
-            && !(t == BoardLink && boardOptions().serialPinsAsIO);                  // D0/D1 are pins: no link
+            && !((t == SoundEffect || t == BoardLink) && boardOptions().dccNext);   // a DCCnext has no D1
     });
 }
 

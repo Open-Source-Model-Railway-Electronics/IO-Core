@@ -20,8 +20,9 @@ Still open from 2026-12-01:
 - [ ] R2105 / R2106 (A6 / A7 pull-ups) back to 10k: they became 47k together with the base resistors.
 - [ ] Mounting holes: if the board must fit the dccNext enclosures, use their hole pattern (72.5 × 68 mm,
       13.5 / 3.8 mm from the top-left corner) and keep the terminals out of the way.
-- [ ] Screw terminal part numbers: C880572 (on J301, J1101, J2501) is a pluggable header, not a screw terminal;
-      J3007 / J3101 have no part number. Candidate: DORABO DB125-3.5-2P (C466970).
+- [x] Screw terminal part numbers: the 2-pin terminals (J301, J1101, J2501, J2901, J3101) are C466970 (DORABO
+      DB125-3.5-2P) since 2026-12-20. Still open on the Power-Core: its nine 3-pin terminals (C880573 / C880555) are
+      pluggable headers without plugs in the BOM: fixed screw terminals instead?
 
 ### Power-Core (`hardware/Power-Core`)
 
@@ -89,6 +90,10 @@ P17 (A6).
 
 - [x] Board types *IO-Core Basic* and *Power-Core* in the program, with what each board can do (2026-12-05).
 - [x] Help texts no longer assume a Nano: `output.link`, `board.config`, `board.bluetooth`, `input.pin` (2026-12-20).
+- [x] TX / RX as pins without a board setting: an input or output on D0 / D1 makes them pins, the program sets the flag
+      itself; on IO-Core Basic and Power-Core they are *LINK IN* (input only) and *LINK OUT* (output only) (2026-12-22).
+- [ ] Block hand-over example `block-signals-3-colour`: block 4 still uses P17 (analog); redo it with LINK IN (D0)
+      and the wiring diagram (`docs/wiring/make_example_wiring.py`).
 - [ ] NX-Editor: an English interface.
 - [ ] Translations: later (English only for now).
 

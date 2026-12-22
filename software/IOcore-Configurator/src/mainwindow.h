@@ -104,6 +104,8 @@ private:
     void editBoardSettings();
     void setupBluetooth();                       // Board > Set up Bluetooth (HC-05): BT_SETUP on the connected board
     void askBoardName();
+    void syncSerialPins();                       // board.serialPins = the configuration uses D0 / D1 as pins (not a setting)
+    void writeBoardSettings();                   // syncSerialPins(), then send the board settings
     void saveBoardFile();
     void backupBoardFile(const QString &path);   // copy to boards/backup/ before it is overwritten
     void quickSave();                            // Ctrl+S: always 'save as' (nothing is overwritten unseen)

@@ -534,7 +534,11 @@ private slots:
         QCOMPARE(pinLabel(21), QStringLiteral("P18 (A7)"));
         QCOMPARE(pinName(20), QStringLiteral("P17"));
         QVERIFY(pinReservedReason(20).isEmpty() && pinReservedReason(21).isEmpty() && pinReservedReason(12).isEmpty());
-        QVERIFY(!pinReservedReason(0).isEmpty() && !pinReservedReason(13).isEmpty());
+        QVERIFY(pinReservedReason(0).isEmpty() && pinReservedReason(1).isEmpty() && !pinReservedReason(13).isEmpty());
+        QCOMPARE(pinName(0), QStringLiteral("LINK IN"));                         // D0 / D1 are the LINK terminals
+        QCOMPARE(pinLabel(1), QStringLiteral("LINK OUT (D1)"));
+        QVERIFY(!pinOutputReason(0).isEmpty() && pinOutputReason(1).isEmpty());   // LINK IN: input only
+        QVERIFY(pinInputReason(0).isEmpty() && !pinInputReason(1).isEmpty());     // LINK OUT: output only
         QVERIFY(pinInputReason(3).isEmpty() && pinNote(21).isEmpty());
         // Power-Core: the same ports; P17 senses the over-current, P1-P16 are outputs only
         setBoardType(BoardPowerCore);
@@ -993,6 +997,35 @@ private slots:
         QTRY_VERIFY(sim->configSession());
         QCOMPARE(noBoard.size(), 0);
         QCOMPARE(errors.size(), 0);
+    }
+
+    // The serial-pins flag is not a setting: it follows the pins in use (a sound effect and the board link use TX by design)
+    void usesSerialPinsFollowsThePins()
+    {
+        BoardConfig c;
+        QVERIFY(!c.usesSerialPins());
+        c.outputs[0].type = SingleSteady; c.outputs[0].pinA = 5;
+        QVERIFY(!c.usesSerialPins());
+        c.outputs[1].type = SoundEffect; c.outputs[1].pinA = SoundPin;
+        c.outputs[2].type = BoardLink;   c.outputs[2].pinA = SoundPin;
+        QVERIFY(!c.usesSerialPins());                              // TX by design
+        c.inputs[0].type = Latching; c.inputs[0].pin = 0;          // D0 as an input
+        QVERIFY(c.usesSerialPins());
+        c.inputs[0].type = InputNotInUse;
+        QVERIFY(!c.usesSerialPins());
+        c.outputs[3].type = DoublePulse; c.outputs[3].pinA = 4; c.outputs[3].pinB = 1;   // D1 as pin B
+        QVERIFY(c.usesSerialPins());
+        BoardConfig back;
+        QVERIFY(BoardConfig::fromJson(c.toJson(), back, nullptr));
+        QVERIFY(back.board.serialPins);
+        c.outputs[3].pinB = 6;
+        QJsonObject o = c.toJson();
+        QVERIFY(!o["board"].toObject().contains(QStringLiteral("serialPinsAsIO")));
+        QJsonObject board = o["board"].toObject();                // an older file said yes without a pin: the pins win
+        board["serialPinsAsIO"] = true;
+        o["board"] = board;
+        QVERIFY(BoardConfig::fromJson(o, back, nullptr));
+        QVERIFY(!back.board.serialPins);
     }
 
     // Board setting 'D0 / D1 as inputs and outputs' (flags bit0): D0/D1 are pins as before, the board link is off

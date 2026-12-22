@@ -316,6 +316,10 @@ struct BoardConfig
     std::array<OutputConfig, NumOutputs> outputs;
     std::array<InputConfig,  NumInputs>  inputs;
 
+    // True when an input or an output uses D0 or D1 as a pin (a sound effect and the board link use TX by design, they do not
+    // count). Then the board does not open its serial port after the start-up window: board.serialPins follows this.
+    bool usesSerialPins() const;
+
     QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &o, BoardConfig &out, QString *error);
 };
@@ -333,7 +337,7 @@ struct BoardOptions
     quint8 type           = BoardNano;
     bool dccNext          = false;   // ArCoMoRa DCCnext: ports 1-10 = D3-D12, 11-16 = A0-A5, no D13
     bool serialPinsUsable = true;    // decoder releases D0/D1 after its boot window
-    bool serialPinsAsIO   = false;   // board setting: D0/D1 offered as pins (no board link)
+    bool serialPinsAsIO   = false;   // the configuration uses D0/D1 as pins (BoardConfig::usesSerialPins): no board link
 };
 BoardOptions &boardOptions();
 void          setBoardType(quint8 type);   // also sets dccNext; unknown = Nano
@@ -345,6 +349,7 @@ QString pinLabel(quint8 pin);           // pin lists: "P1 (D3)" on a port board,
 int     dccNextPort(quint8 pin);        // 1..16, or 0 when the pin is not a DCCnext port
 int     boardPort(quint8 boardType, quint8 pin);   // the P number: DCCnext 1-16, IO-Core Basic / Power-Core 1-18, else 0
 bool    isPortBoard(quint8 boardType);  // DCCnext, IO-Core Basic, Power-Core: only its ports P1.. are offered
+bool    isLinkPin(quint8 boardType, quint8 pin);   // D0 / D1 on the LINK IN / LINK OUT terminals (IO-Core Basic, Power-Core)
 bool    isPwmPin(quint8 pin);           // same list as isPwmPin() in output.cpp
 QStringList pwmPinNames(bool withServoTimer = true);   // "D3", "D5", ... (P1, P3, ... on a port board)
 QString pinReservedReason(quint8 pin);  // non-empty: the pin cannot be used (conflict)

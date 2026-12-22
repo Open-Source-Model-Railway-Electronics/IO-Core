@@ -1,15 +1,18 @@
-<h3>D0 and D1: the serial line</h3>
-<p>D0 (RX) and D1 (TX) are never an input or output pin: they are the board's serial line. Four things can use it:
-this program (over USB or Bluetooth), the <b>board link</b> to other boards, a <b>DFPlayer</b> on TX, and an
-<b>HC-05</b> Bluetooth module.</p>
+<h3>D0 and D1: the serial line, or two pins</h3>
+<p>D0 (RX) and D1 (TX) are the board's serial line. Four things can use it: this program (over USB or Bluetooth),
+the <b>board link</b> to other boards, a <b>DFPlayer</b> on TX, and an <b>HC-05</b> Bluetooth module. From the
+Advanced level on you can also choose D0 or D1 as the pin of an input or output.</p>
 <ul>
 <li>When the board starts, it waits <b>5 seconds</b> for this program. If the program connects, the line is the
 program's while you configure: the board link and the DFPlayer do nothing then.</li>
 <li>If nothing connects (normal operation on the layout), the line becomes the <b>board link</b> (9600 baud): what
 comes in on RX is passed on to TX and runs as a DCC command; board link outputs and a DFPlayer use TX.</li>
-<li><b>Board setting "D0 / D1 as inputs and outputs"</b> (Advanced level): then D0 and D1 are normal pins when no
-program is connected, for example to pass a detector to the next board (high / low, through an optocoupler). The
-board link is off then.</li>
+<li><b>D0 or D1 as a pin</b> (Advanced level): there is no setting for it. As soon as an input or an output uses
+D0 or D1, the board does not open the serial line after those 5 seconds, so D0 and D1 are normal pins when no
+program is connected. Use it for example to pass a detector to the next board (high / low). The board link is off
+then.</li>
+<li><b>IO-Core Basic and Power-Core:</b> D0 is <b>LINK IN</b>, an input only, and D1 is <b>LINK OUT</b>, an output
+only. Both go through an optocoupler, so the wires to the next board need no common GND.</li>
 <li>Opening the USB port resets the board, so the program connects within those 5 seconds. Over Bluetooth there
 is no reset: press the config button <b>briefly</b>, then the line is the program's again for 5 seconds.</li>
 </ul>

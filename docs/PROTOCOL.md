@@ -441,7 +441,8 @@ type   : 0 = Arduino Nano (also the Core Power Shield), 1 = DCCnext, 2 = IO-Core
          bit7 (0x80) = teach the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
          then the next accessory command is the first address of the toggle / absolute inputs that have one
          (consecutive, input order); the other bits are the board type
-flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23)
+flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23). The program sets it
+                  itself: 1 when an input or output uses pin 0 or 1 (a sound effect or board link output does not count)
          bit1   = route step timing (per-step wait times stored)
          bit2-3 = route interlocking: 0 = off (all routes may run in parallel)
                                       1 = on  (one route at a time)

@@ -705,7 +705,9 @@ QJsonObject BoardConfig::toJson() const
         "Output data[4] depends on the type, see PROTOCOL.md section 2.1 (PWM: data[0] brightness, data[1] fade time in s). Input address: DCC accessory address or null. "
         "Action steps: output 0-15, value = 0 curved / 1 straight, or with raw = true an aspect / servo angle 10-170 / PWM 0-255, "
         "delay = wait after the step in 0.1 s. 'name' fields are only kept in this file.");
-    root["board"]   = board.toJson();
+    BoardSettings stored = board;
+    stored.serialPins = usesSerialPins();                // not a setting: the pins in use decide
+    root["board"]   = stored.toJson();
     QJsonArray outs, ins;
     for (int i = 0; i < NumOutputs; ++i) { QJsonObject o = outputs[i].toJson(); o["index"] = i; outs.append(o); }
     for (int i = 0; i < NumInputs; ++i)  { QJsonObject o = inputs[i].toJson();  o["index"] = i; ins.append(o); }
@@ -737,7 +739,25 @@ bool BoardConfig::fromJson(const QJsonObject &root, BoardConfig &out, QString *e
     for (int i = 0; i < NumOutputs; ++i) out.outputs[i] = OutputConfig::fromJson(outs.at(i).toObject());
     for (int i = 0; i < NumInputs;  ++i) out.inputs[i]  = InputConfig::fromJson(ins.at(i).toObject());
     out.board = root.contains("board") ? BoardSettings::fromJson(root["board"].toObject()) : BoardSettings();
+    out.board.serialPins = out.usesSerialPins();         // older files: a setting; now the pins in use decide
     return true;
+}
+
+bool BoardConfig::usesSerialPins() const
+{
+    for (const OutputConfig &o : outputs)
+    {
+        if (o.type == SoundEffect || o.type == BoardLink)
+            continue;                                    // TX (D1) by design
+        const OutputTypeInfo &info = outputTypeInfo(o);
+        for (int s = 0; s < 7; ++s)
+            if (((s < 4) ? s < info.pinCount : info.relays) && o.pin(s) < 2)
+                return true;
+    }
+    for (const InputConfig &i : inputs)
+        if (i.type != InputNotInUse && i.pin < 2)
+            return true;
+    return false;
 }
 
 // ── Board settings ──────────────────────────────────────────────────────────
@@ -883,8 +903,15 @@ QString pinName(quint8 pin)
     return pinNameOn(boardOptions().dccNext ? quint8(BoardDccNext) : boardOptions().type, pin);
 }
 
+bool isLinkPin(quint8 boardType, quint8 pin)
+{
+    return pin < 2 && (boardType == BoardIOcoreBasic || boardType == BoardPowerCore);   // LINK IN (RX) / LINK OUT (TX) terminals
+}
+
 QString pinNameOn(quint8 boardType, quint8 pin)
 {
+    if (isLinkPin(boardType, pin))
+        return pin == 0 ? QStringLiteral("LINK IN") : QStringLiteral("LINK OUT");
     if (boardPort(boardType, pin))
         return QStringLiteral("P%1").arg(boardPort(boardType, pin));   // the port printed on the board
     return arduinoPinName(pin);
@@ -892,7 +919,7 @@ QString pinNameOn(quint8 boardType, quint8 pin)
 
 QString pinLabel(quint8 pin)
 {
-    if (boardPort(boardOptions().type, pin))
+    if (boardPort(boardOptions().type, pin) || isLinkPin(boardOptions().type, pin))
         return QStringLiteral("%1 (%2)").arg(pinName(pin), arduinoPinName(pin));
     return pinName(pin);
 }
@@ -914,7 +941,7 @@ bool isPwmPin(quint8 pin)
 QString pinReservedReason(quint8 pin)
 {
     const BoardOptions &b = boardOptions();
-    if (isPortBoard(b.type) && pin != 2 && pin < NumPins && !boardPort(b.type, pin))
+    if (isPortBoard(b.type) && pin != 2 && pin < NumPins && !boardPort(b.type, pin) && !isLinkPin(b.type, pin))
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "not a port of this board"));   // only P1-P16 (P17, P18) are on its terminals
     switch (pin)
     {
@@ -931,11 +958,15 @@ QString pinReservedReason(quint8 pin)
 
 QString pinOutputReason(quint8 pin)
 {
+    if (pin == 0 && isLinkPin(boardOptions().type, pin))
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "an input only (optocoupler)"));
     return (pin == 20 || pin == 21) ? trGpio(QT_TRANSLATE_NOOP("Gpio", "analog input only")) : QString();
 }
 
 QString pinInputReason(quint8 pin)
 {
+    if (pin == 1 && isLinkPin(boardOptions().type, pin))
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "an output only (optocoupler)"));
     const int port = boardPort(boardOptions().type, pin);
     if (boardOptions().type == BoardPowerCore && port >= 1 && port <= 16)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "a MOSFET output of the Power-Core, not an input"));

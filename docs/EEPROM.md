@@ -11,7 +11,7 @@ Source: `software/IOcore/routes.h` (`EE_*` constants).
 |---|---|---|---|
 | 0 – 2 | 0x000 – 0x002 | 3 | Magic `'G'` `'2'`, layout version `3` (3: steps with an extra byte; 2: the light effect type; 1: one type per light effect). If this is missing or another version, the board gets default values (delay 0.3 s, Nano, timing off, interlocking auto) |
 | 3 | 0x003 | 1 | Board type: 0 Nano (also the Core Power Shield), 1 DCCnext, 2 IO-Core Basic, 3 Power-Core; bit 4 (0x10) = Roco / Z21 address offset (+4); bit 7 (0x80) = teach the DCC address with the config button |
-| 4 | 0x004 | 1 | Board flags: bit0 D0/D1 as inputs/outputs (board link off), bit1 timing per step, bit2-3 interlocking (0 off, 1 on, 2 auto), bit4-7 block signal blink rate x 0.25 Hz (0 = 1 Hz) |
+| 4 | 0x004 | 1 | Board flags: bit0 D0/D1 as inputs/outputs (board link off; set by the program when an input or output uses pin 0 or 1), bit1 timing per step, bit2-3 interlocking (0 off, 1 on, 2 auto), bit4-7 block signal blink rate x 0.25 Hz (0 = 1 Hz) |
 | 5 | 0x005 | 1 | Fixed wait time after a route step when timing is off, × 0.1 s |
 | 6 – 21 | 0x006 – 0x015 | 16 | Board name, ASCII, padded with 0 |
 | 22 – 181 | 0x016 – 0x0B5 | 160 | **16 outputs × 10 B** — output *n* at `22 + 10·n` |

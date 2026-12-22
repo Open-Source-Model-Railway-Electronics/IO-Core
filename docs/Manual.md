@@ -266,7 +266,6 @@ Save a copy with **Save as**, remove everything else, and export that.
   means both run. *On* means the second one is ignored. *Automatic* means that actions with turnouts run one at a
   time, while actions with only lights may run together. See [Interlocking](#interlocking).
 - **Block signals flash at**: sets how fast flashing block signals blink. 1 Hz is once a second.
-- **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
 - **Teach the DCC address with the config button** (Advanced level and up): see
   [Teach the DCC address](#teach-the-dcc-address).
 - **Roco / Z21 address offset** (Advanced level and up): a Roco or Z21 command station in its factory addressing
@@ -332,7 +331,8 @@ See [the board guide](Board.md#which-board-do-i-need).
 
 - Every output gets one or more pins (**A, B, C, D**). A pin that is already used shows red, with the name of the
   user. If you choose it anyway, the other input or output loses that pin.
-- **Not available:** D2 (DCC input and CONFIG button), D13 (the LED) and D0 / D1 (the serial line).
+- **Not available:** D2 (DCC input and CONFIG button) and D13 (the LED). D0 and D1 are the serial line, but from the
+  Advanced level on you can use them as pins: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
 - **PWM pins** (marked **~**) can dim a lamp: P1, P3, P4, P7, P8, P9 (D3, D5, D6, D9, D10, D11). While any servo is
   in use, P7 and P8 (D9, D10) cannot dim. PWM is explained in the [word list](#9-words-used-in-this-manual).
 - **P17 / P18 (A6 / A7)** can only be inputs.
@@ -923,10 +923,20 @@ setting.
 
 ## D0 / D1 as normal pins
 
-Don't need the board link? Tick **D0 / D1 as inputs and outputs (no board link)** in **Board settings**. Without a
-PC connected, D0 and D1 are then normal pins. For example, you can pass an occupancy detector on to the next board.
-Use a Single steady output on D1 of the first board. On the next board, use a Sensor input on D0, connected through
-an optocoupler. With the PC connected these two pins belong to the USB connection.
+Don't need the board link? Then use D0 or D1 as a pin (Advanced level and up). There is nothing to switch on: choose
+D0 or D1 as the pin of an input or an output. As soon as one of them does, the board does not open its serial port
+after the start-up window. Without a PC connected, D0 and D1 are then normal pins. The board link is off then. With
+the PC connected these two pins belong to the USB connection.
+
+For example, you can pass an occupancy detector on to the next board. Use a Single steady output on D1 of the first
+board. On the next board, use a Sensor input on D0.
+
+- **IO-Core Basic and Power-Core:** D0 is the terminal **LINK IN** and D1 is **LINK OUT**. They go through an
+  optocoupler, so the boards need no common GND. LINK IN can only be an *input*, LINK OUT only an *output*. The pin
+  list shows them as *LINK IN (D0)* and *LINK OUT (D1)*.
+- **Arduino Nano:** D0 and D1 are normal pins. Connect the next board through an optocoupler.
+- **DCCnext:** has no D0 / D1 on its terminals.
+- A **sound effect** uses TX (D1), so D1 cannot be a pin then. D0 can, because the DFPlayer only needs TX.
 
 ## Block signals
 
@@ -957,7 +967,7 @@ analog condition is true).
 (stop) and free gives straight (clear). Use **Swap** to reverse this.
 
 **Linking boards:** the last signal of a board needs the first block of the next board. Pass that detector on
-with D0 / D1 (see above), or through an optocoupler to a free pin that you set as a Sensor input.
+with D0 / D1 (on an IO-Core Basic: the LINK OUT and LINK IN terminals, see above), or through an optocoupler to a free pin that you set as a Sensor input.
 
 **Wiring:** use the IO-Core Block Addon. It has the detector and a driver for signals with a
 common + or a common −. See the [board guide](Board.md#add-on-boards).

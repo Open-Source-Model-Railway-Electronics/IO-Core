@@ -43,6 +43,7 @@ int         configLevel(const Gpio::BoardConfig &board);
 QStringList levelFeatures(const Gpio::BoardConfig &board, int level);
 // Hide (and disable) the items whose data is not offered; the current item still shows its text.
 void    offerItems(QComboBox *combo, const std::function<bool(int)> &offered);
+bool    pinOfferedAtLevel(int pin);          // for offerItems on a pin combo: D0 / D1 from Advanced on
 
 // Name of an input / output wherever one is meant: the user's name if set, else "In n" / "Out n"
 // (index 0-based, shown 1-based)

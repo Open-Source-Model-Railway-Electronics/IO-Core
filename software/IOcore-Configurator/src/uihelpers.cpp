@@ -160,6 +160,7 @@ int configLevel(const BoardConfig &b)
     int l = Beginner;
     for (const OutputConfig &o : b.outputs) l = qMax(l, outputLevel(o));
     for (const InputConfig &i : b.inputs)   l = qMax(l, inputLevel(i, b.board.timing));
+    if (b.usesSerialPins()) l = qMax(l, int(Advanced));   // D0 / D1 as pins
     return l;
 }
 
@@ -197,7 +198,13 @@ QStringList levelFeatures(const BoardConfig &b, int above)
         if (i.hasCustomValues())                               add(Advanced, QObject::tr("custom values"));
         if (b.board.timing && isRouteType(i.type))             add(Advanced, QObject::tr("own wait time per action step"));
     }
+    if (b.usesSerialPins())                                    add(Advanced, QObject::tr("D0 / D1 as pins"));
     return f;
+}
+
+bool pinOfferedAtLevel(int pin)
+{
+    return pin >= 2 || level() >= Advanced;          // D0 / D1 (TX / RX as pins): from Advanced on
 }
 
 void offerItems(QComboBox *combo, const std::function<bool(int)> &offered)
@@ -403,12 +410,16 @@ void fillPinCombo(QComboBox *combo, bool output)
         QString reserved = pinReservedReason(pin);
         if (reserved.isEmpty() && output) reserved = pinOutputReason(pin);
         const QString note     = pinNote(pin);
-        if ((pin < 2 && (!boardOptions().serialPinsAsIO || isPortBoard(boardOptions().type))) || pin == 2 || pin == 13)
-            continue;                    // D0/D1: the serial line (unless the board setting); D2: DCC + button; D13: LED
+        if ((pin < 2 && boardOptions().dccNext) || pin == 2 || pin == 13)
+            continue;                    // D0/D1: not on a DCCnext (no terminals); D2: DCC + button; D13: LED
+        if (pin == 0 && output && isLinkPin(boardOptions().type, pin))
+            continue;                    // LINK IN is an input (optocoupler)
+        if (pin == 1 && !output && isLinkPin(boardOptions().type, pin))
+            continue;                    // LINK OUT is an output (optocoupler)
         if ((pin == 20 || pin == 21) && !reserved.isEmpty())
             continue;                    // A6/A7 only appear where they can be used
-        if (isPortBoard(boardOptions().type) && !boardPort(boardOptions().type, pin))
-            continue;                    // DCCnext / IO-Core Basic / Power-Core: only its ports P1-P16 (P17, P18)
+        if (isPortBoard(boardOptions().type) && !boardPort(boardOptions().type, pin) && !isLinkPin(boardOptions().type, pin))
+            continue;                    // DCCnext / IO-Core Basic / Power-Core: only its ports P1-P16 (P17, P18) and LINK IN / OUT
         if (!output && !pinInputReason(pin).isEmpty())
             continue;                    // Power-Core: P1-P16 are outputs only
         if (!reserved.isEmpty()) text += QStringLiteral("  (%1)").arg(reserved);

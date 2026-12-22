@@ -903,6 +903,7 @@ void InputEditor::refresh()
 
 void InputEditor::applyLevel()
 {
+    Ui::offerItems(m_pin, Ui::pinOfferedAtLevel);
     const quint8 board = boardOptions().type;   // Power-Core: P18 takes buttons only
     Ui::offerItems(m_function, [board](int fn) {
         return fn != FnSensor || (Ui::level() >= Ui::Expert && inputOnBoard(board, Sensor, AnalogNone));
