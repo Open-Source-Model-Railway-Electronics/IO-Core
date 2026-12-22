@@ -87,8 +87,8 @@
       "index": 2
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "singleSteady",
+      "pinA": 1,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -102,6 +102,7 @@
         0,
         0
       ],
+      "name": "Block 1 occupied (LINK OUT)",
       "index": 3
     },
     {
@@ -323,10 +324,10 @@
   ],
   "inputs": [
     {
-      "type": "sensor",
+      "type": "latching",
       "address": null,
       "pin": 7,
-      "output": 0,
+      "output": 3,
       "route": [],
       "name": "Block 1 occupied",
       "index": 0

@@ -584,9 +584,10 @@ one board. The complete wiring is in the [diagram of `block-signals-3-colour`](w
 3. For signal *n*, set **Own block** = sensor *n* and **Next block** = sensor *n + 1*. The aspects are *own
    occupied* = red, *next occupied* = yellow and *both free* = green.
 4. For the last signal, set **Next block** to the first block of the next board, or to *none*. In the example this
-   is input 4, a Sensor on **LINK IN (D0)**. The next board sends its detector over **LINK OUT (D1)**: a Single
-   steady output that is on while its block is occupied. Connect the two boards with two wires, LINK OUT to
-   LINK IN. D0 / D1 are pins then, so the board link is off. See *Block signals* in the
+   is input 4, a Sensor on **LINK IN (D0)**. The next board sends its first detector over **LINK OUT (D1)**: an
+   Absolute input on the detector drives a Single steady output on D1, which is low while the block is occupied.
+   The example does the same for its own block 1, for the board before it. Connect the boards with two wires, LINK
+   OUT to LINK IN. D0 / D1 are pins then, so the board link is off. See *Block signals* in the
    [manual](Manual.md#block-signals).
 
 Test it in **Simulate**: click a sensor to make its block occupied. A long train in two blocks gives red, red,

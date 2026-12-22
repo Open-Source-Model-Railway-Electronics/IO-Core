@@ -928,8 +928,9 @@ D0 or D1 as the pin of an input or an output. As soon as one of them does, the b
 after the start-up window. Without a PC connected, D0 and D1 are then normal pins. The board link is off then. With
 the PC connected these two pins belong to the USB connection.
 
-For example, you can pass an occupancy detector on to the next board. Use a Single steady output on D1 of the first
-board. On the next board, use a Sensor input on D0.
+For example, you can pass an occupancy detector on to the next board. On the first board, give the detector an
+**Absolute** input that drives a **Single steady** output on D1. The output is low while the block is occupied (the
+detector pulls its pin to GND). On the next board, use a Sensor input on D0: low means occupied.
 
 - **IO-Core Basic and Power-Core:** D0 is the terminal **LINK IN** and D1 is **LINK OUT**. They go through an
   optocoupler, so the boards need no common GND. LINK IN can only be an *input*, LINK OUT only an *output*. The pin

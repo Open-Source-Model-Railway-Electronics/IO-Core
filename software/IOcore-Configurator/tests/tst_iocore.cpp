@@ -2984,6 +2984,9 @@ private slots:
             QTRY_VERIFY(sim.pin(14).level && !sim.pin(15).level);            // signal 3: green (A of IDC 3 = P11 = A0)
             sim.setPinLevel(0, false);                                      // block 4 occupied: the next board's LINK IN (D0)
             QTRY_VERIFY(sim.pin(15).level && !sim.pin(14).level);            // signal 3: yellow (B = P12 = A1)
+            QTRY_VERIFY(sim.pin(1).level);                                  // block 1 free: LINK OUT (D1) high = no current to the previous board
+            sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
+            QTRY_VERIFY(!sim.pin(1).level && sim.pin(6).level);              // D1 low = current: that board's LINK IN (D0) reads occupied; signal 1 red (D6)
         }
         {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
             SimulatedDevice sim;
